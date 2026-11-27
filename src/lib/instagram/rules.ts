@@ -42,6 +42,17 @@ export function codeReply(code: string): string {
   ].join("\n");
 }
 
+/**
+ * 관심을 보내려면 인스타 인증이 필요한지 (2026-11-27 사용자 결정).
+ * 가입할 때는 묻지 않고, 누군가와 실제로 연결되려는 첫 순간에만 요구한다:
+ * 서로 관심이면 바로 대화방이 열리고 거기서 인스타 아이디를 주고받게 되므로,
+ * 양쪽 모두 관심을 보낼 때 인증돼 있으면 대화방이 열리는 순간엔 늘 인증된 상태다.
+ * 공식 계정이 설정돼 있지 않으면(환경 변수 없음) 아무도 인증할 수 없으므로 막지 않는다.
+ */
+export function needsIgVerify({ official, verified }: { official: string | null; verified: boolean }): boolean {
+  return Boolean(official) && !verified;
+}
+
 export type VerifyRequest = { senderId: string; mid: string | null };
 
 type Obj = Record<string, unknown>;

@@ -1,6 +1,6 @@
 import { createHmac } from "node:crypto";
 import { describe, expect, it } from "vitest";
-import { codeReply, dmLink, IG_VERIFY_WORD, isIgCode, isVerifyText, officialUsername, verifyRequests } from "./rules";
+import { codeReply, dmLink, IG_VERIFY_WORD, isIgCode, isVerifyText, needsIgVerify, officialUsername, verifyRequests } from "./rules";
 import { validSignature } from "./signature";
 
 const ACCOUNT = "17841400000000001";
@@ -104,5 +104,19 @@ describe("웹훅 서명", () => {
     expect(validSignature(body, "sha1=abc", ["ig-secret"])).toBe(false);
     expect(validSignature(body, "sha256=zz", ["ig-secret"])).toBe(false);
     expect(validSignature(body, sign("ig-secret"), [])).toBe(false);
+  });
+});
+
+describe("관심을 보내려면 인증이 필요한지", () => {
+  it("인증을 안 했으면 필요하다", () => {
+    expect(needsIgVerify({ official: "hangyeol", verified: false })).toBe(true);
+  });
+
+  it("인증했으면 필요 없다", () => {
+    expect(needsIgVerify({ official: "hangyeol", verified: true })).toBe(false);
+  });
+
+  it("공식 계정이 설정돼 있지 않으면 아무도 인증할 수 없으니 막지 않는다", () => {
+    expect(needsIgVerify({ official: null, verified: false })).toBe(false);
   });
 });

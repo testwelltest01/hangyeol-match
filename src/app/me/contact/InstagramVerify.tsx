@@ -20,7 +20,8 @@ function Step({ n, children }: { n: number; children: React.ReactNode }) {
 }
 
 /**
- * 인스타 계정 확인 (선택). 한결 공식 인스타에 DM으로 '인증'을 보내면 봇이 6자리 코드를 답장하고, 그 코드를 여기 넣는다.
+ * 인스타 계정 확인. 한결 공식 인스타에 DM으로 '인증'을 보내면 봇이 6자리 코드를 답장하고, 그 코드를 여기 넣는다.
+ * 2026-11-27 사용자 결정으로 관심을 보내려면 인증이 필요하다(가입할 때는 묻지 않는다). 그래서 이름표가 '선택'에서 '관심 보내기에 필요'로 바뀌었다.
  * 인스타 API는 회원이 먼저 보낸 DM에만 답장할 수 있어서 이 순서다 (src/lib/instagram/rules.ts)
  */
 export function InstagramVerify({ official, verified }: { official: string; verified: { username: string } | null }) {
@@ -54,7 +55,7 @@ export function InstagramVerify({ official, verified }: { official: string; veri
         <h2 id="ig-verify-title" className="font-semibold text-ink">
           인스타 인증
         </h2>
-        {verified ? <IgVerifiedBadge short /> : <span className="text-xs text-muted">선택</span>}
+        {verified ? <IgVerifiedBadge short /> : <span className="text-xs font-semibold text-indigo">관심 보내기에 필요</span>}
       </div>
 
       {done && (
@@ -78,7 +79,7 @@ export function InstagramVerify({ official, verified }: { official: string; veri
         <>
           {!verified && (
             <p className="mt-2 text-[15px] leading-relaxed text-ink-soft">
-              인스타를 연락처로 쓴다면 인증해 두세요. 추천 카드에 &lsquo;인스타 인증&rsquo;이 붙어서 상대가 더 믿고 다가올 수 있어요.
+              관심을 보내려면 인증이 필요해요. 서로 관심을 보내면 바로 대화방이 열리고, 거기서 전화번호 대신 인스타 아이디를 주고받기 때문에 그 계정이 정말 본인 것인지 양쪽 모두 확인해요. 추천 카드에 &lsquo;인스타 인증&rsquo;도 붙어요.
             </p>
           )}
           <div className="mt-5 space-y-5">
