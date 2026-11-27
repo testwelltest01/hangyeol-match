@@ -102,16 +102,21 @@ export function TourClient({ initialGender, nickname, journey, cta }: Props) {
   }
 
   // 2026-11-27: 관심이 곧 수락이라, 서로 관심이면 바로 대화방이 열린다
-  function sendInterest(persona: TourPersona) {
+  function sendInterest() {
     setBusy(true);
     later(700, () => {
       setBusy(false);
       setStage("matched");
-      later(1700, () => {
-        setStage("chat");
-        theySay(persona.opening.map(fill));
-      });
     });
+  }
+
+  /**
+   * 대화방으로 넘어가는 건 본인이 누를 때만 한다.
+   * 자동으로 넘기면 사진을 눌러 크게 보는 중에도 화면이 바뀌어 버린다 (실제 서비스에서도 본인이 대화 탭에서 들어간다)
+   */
+  function openChat(persona: TourPersona) {
+    setStage("chat");
+    theySay(persona.opening.map(fill));
   }
 
   function reply(persona: TourPersona, body: string, answer: string[] | null) {
@@ -240,7 +245,7 @@ export function TourClient({ initialGender, nickname, journey, cta }: Props) {
                   <button
                     type="button"
                     disabled={busy}
-                    onClick={() => sendInterest(p)}
+                    onClick={() => sendInterest()}
                     className="flex-1 rounded-full bg-primary transition active:scale-[0.98] active:opacity-80 px-4 py-3 font-semibold text-white disabled:bg-line disabled:text-muted"
                   >
                     {busy ? "보내는 중" : "관심 있어요"}
@@ -314,11 +319,7 @@ export function TourClient({ initialGender, nickname, journey, cta }: Props) {
           </section>
 
           <section className="mt-10 border-t border-line pt-8">
-            <Notice>
-              <span className="flex items-center gap-2">
-                대화방을 여는 중이에요 <Dots />
-              </span>
-            </Notice>
+            <PrimaryButton onClick={() => openChat(p)}>대화방 들어가기</PrimaryButton>
           </section>
         </article>
       )}
