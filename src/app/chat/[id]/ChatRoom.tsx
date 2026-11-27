@@ -29,7 +29,7 @@ type Props = {
   initialMessages: ChatMessageView[];
   initialState: ChatState;
   initialTheirRead: number;
-  contact: { instagram: string | null; kakao: string | null; instagramVerified?: boolean } | null;
+  contact: { instagram: string | null; instagramVerified?: boolean } | null;
   /** 둘 다 신경 쓰는데 다른 영역 (첫 인사 안내·첫 만남 팁) */
   tip: string | null;
   /** 가장 비슷한 영역 (첫 만남 팁) */
@@ -354,7 +354,7 @@ function ContactPanel({
     return (
       <div className={`${box} border border-line bg-surface`}>
         <p className="font-semibold">연락처를 주고받았어요</p>
-        {contact && (contact.instagram || contact.kakao) ? (
+        {contact?.instagram ? (
           <dl className="mt-3 space-y-2">
             {contact.instagram && (
               <div className="flex items-center justify-between gap-3">
@@ -366,15 +366,6 @@ function ContactPanel({
                   <dd className="font-semibold">@{contact.instagram}</dd>
                 </div>
                 <CopyText text={contact.instagram} />
-              </div>
-            )}
-            {contact.kakao && (
-              <div className="flex items-center justify-between gap-3">
-                <div>
-                  <dt className="text-xs text-muted">카카오톡 ID</dt>
-                  <dd className="font-semibold">{contact.kakao}</dd>
-                </div>
-                <CopyText text={contact.kakao} />
               </div>
             )}
           </dl>

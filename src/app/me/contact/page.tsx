@@ -41,10 +41,10 @@ async function ContactGate() {
 
   const admin = createAdminClient();
   const [{ data }, verified] = await Promise.all([
-    admin.from("contacts").select("instagram, kakao").eq("user_id", userId!).maybeSingle(),
+    admin.from("contacts").select("instagram").eq("user_id", userId!).maybeSingle(),
     myIgVerification(admin, userId!),
   ]);
-  const initial = { instagram: safeDecrypt(data?.instagram ?? null), kakao: safeDecrypt(data?.kakao ?? null) };
+  const initial = { instagram: safeDecrypt(data?.instagram ?? null) };
   const official = igOfficial();
   return (
     <>

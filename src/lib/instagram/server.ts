@@ -178,7 +178,7 @@ export async function claimIgCode(admin: SupabaseClient, userId: string, code: s
     .upsert({ user_id: userId, ig_user_id: row.ig_user_id, username: encrypted, verified_at: now });
   if (vError) return { ok: false, error: vError.code === "23505" ? TAKEN : FAILED };
 
-  // 연락처의 인스타 아이디를 확인한 아이디로 (카카오톡 ID는 그대로 둔다)
+  // 연락처의 인스타 아이디를 확인한 아이디로 (DM을 보낸 계정이라 오타·남의 아이디가 들어갈 수 없다)
   const { error: cError } = await admin.from("contacts").upsert({ user_id: userId, instagram: encrypted, updated_at: now });
   if (cError) {
     await admin.from("instagram_verifications").delete().eq("user_id", userId);

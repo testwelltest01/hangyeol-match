@@ -22,8 +22,8 @@ export type MySetup = {
     paused: boolean;
   } | null;
   photos: { face: PhotoRow | null; body: PhotoRow | null };
-  /** instagramVerified = 한결 인스타 DM 코드로 인스타 계정을 확인함 (선택) */
-  contact: { instagram: boolean; kakao: boolean; instagramVerified: boolean } | null;
+  /** 연락처는 인스타그램 하나다 (2026-11-27 사용자 결정). instagramVerified = 한결 인스타 DM 코드로 그 계정이 본인 것임을 확인함 */
+  contact: { instagram: boolean; instagramVerified: boolean } | null;
   /** single = 법적으로 혼인 중이 아님을 확인함 (2026-10-31부터 처음 정보 입력에서 필수, 그 전 회원은 추천 화면 안내에서) */
   consents: { religion: boolean; photoOverseas: boolean; illustration: boolean; single: boolean };
   /** 그림 프로필 (매칭에 꼭 필요). done = 다 그린(지우지 않은) 그림이 있음, drawing = 지금 그리는 중 */
@@ -46,7 +46,7 @@ export async function loadMySetup(userId: string): Promise<MySetup | null> {
       .eq("user_id", userId)
       .maybeSingle(),
     admin.from("photos").select("id, slot, path, feedback, created_at").eq("user_id", userId).is("replaced_at", null),
-    admin.from("contacts").select("instagram, kakao").eq("user_id", userId).maybeSingle(),
+    admin.from("contacts").select("instagram").eq("user_id", userId).maybeSingle(),
     admin.from("consents").select("kind").eq("user_id", userId),
     admin.from("user_flags").select("suspended_at, reason").eq("user_id", userId).maybeSingle(),
     admin.from("friend_ratings").select("id", { count: "exact", head: true }).eq("user_id", userId),
@@ -70,7 +70,7 @@ export async function loadMySetup(userId: string): Promise<MySetup | null> {
     matchProfile: mp.data ? { ...mp.data, filters: mp.data.filters as Filters } : null,
     photos: { face: rows.find((r) => r.slot === "face") ?? null, body: rows.find((r) => r.slot === "body") ?? null },
     contact: contact.data
-      ? { instagram: Boolean(contact.data.instagram), kakao: Boolean(contact.data.kakao), instagramVerified: Boolean(igVerified.data) }
+      ? { instagram: Boolean(contact.data.instagram), instagramVerified: Boolean(igVerified.data) }
       : null,
     consents: {
       religion: kinds.has("religion"),
@@ -100,7 +100,7 @@ export function setupSteps(s: MySetup): SetupStep[] {
     { id: "profile", label: "내 정보와 자기소개", href: "/me/profile", done: Boolean(s.matchProfile) },
     { id: "filters", label: "원하는 상대 조건", href: "/me/filters", done: Boolean(s.matchProfile) },
     { id: "photos", label: "사진 2장", href: "/me/photos", done: Boolean(s.photos.face && s.photos.body) },
-    { id: "contact", label: "연락처 (인스타그램 또는 카카오톡)", href: "/me/contact", done: Boolean(s.contact) },
+    { id: "contact", label: "인스타그램 아이디", href: "/me/contact", done: Boolean(s.contact?.instagram) },
   ];
 }
 

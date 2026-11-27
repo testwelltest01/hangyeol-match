@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { normalizeInstagram, normalizeKakao } from "@/lib/contact";
+import { normalizeInstagram } from "@/lib/contact";
 import { daysBefore, kstDay } from "@/lib/day";
 import { ALL_REGION_KEYS, PROVINCES, isRegionKey, regionLabel } from "@/lib/regions";
 import { checkPassword } from "@/lib/password";
@@ -163,9 +163,7 @@ describe("입력 검증", () => {
     expect(normalizeInstagram("@Han.Gyeol_")).toBe("han.gyeol_");
     expect(normalizeInstagram("https://www.instagram.com/hangyeol/")).toBe("hangyeol");
     expect(normalizeInstagram("한결")).toBeNull();
-    expect(normalizeKakao("han")).toBeNull();
-    expect(normalizeKakao("hangyeol-01")).toBe("hangyeol-01");
-    expect(normalizeKakao("")).toBe("");
+    expect(normalizeInstagram("")).toBe("");
   });
 
   it("파일 내용으로 이미지 형식을 판별한다", () => {

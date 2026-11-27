@@ -11,7 +11,7 @@ export function ContactForm({
   initial,
   verifiedInstagram = null,
 }: {
-  initial: { instagram: string; kakao: string };
+  initial: { instagram: string };
   /** 인스타 확인을 마친 아이디. 입력칸을 다른 값으로 바꿔 저장하면 확인이 풀린다 */
   verifiedInstagram?: string | null;
 }) {
@@ -43,25 +43,9 @@ export function ContactForm({
         )}
       </label>
 
-      <label className="block">
-        <span className="text-sm font-semibold">카카오톡 ID</span>
-        <input
-          name="kakao"
-          defaultValue={initial.kakao}
-          autoComplete="off"
-          autoCapitalize="none"
-          spellCheck={false}
-          placeholder="전화번호가 아닌 카카오톡 ID"
-          className={fieldClass}
-        />
-        <span className="mt-2 block text-sm text-muted">
-          카카오톡 설정의 프로필 관리에서 카카오톡 ID의 &quot;ID 검색 허용&quot;을 켜둬야 상대가 찾을 수 있어요.
-        </span>
-      </label>
-
       <div className="rounded-xl bg-mist px-4 py-4 text-sm text-ink-soft">
-        둘 중 하나 이상 입력해주세요. 연락처는 암호화해서 저장하고, 서로 수락한 사람에게만 보여요. 상대가 &quot;ID로 찾을 수
-        없어요&quot;라고 알려오면 여기서 다시 확인해주세요.
+        한결은 전화번호 대신 인스타 계정을 주고받아요. 연락처는 암호화해서 저장하고, 서로 &lsquo;연락처 전달&rsquo;을 누른
+        사람에게만 보여요. 상대가 &quot;ID로 찾을 수 없어요&quot;라고 알려오면 여기서 다시 확인해주세요.
       </div>
 
       <ErrorText>{state.error}</ErrorText>

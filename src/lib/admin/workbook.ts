@@ -1,5 +1,5 @@
 // 관리자 엑셀 파일 만들기. DB를 읽지 않아서 가짜 데이터로 테스트할 수 있다.
-// 이메일, 연락처(인스타그램·카카오톡), 종교, 사진은 넣지 않는다. 파일이 밖으로 돌아도 피해가 작도록.
+// 이메일, 연락처(인스타그램 아이디), 종교, 사진은 넣지 않는다. 파일이 밖으로 돌아도 피해가 작도록.
 import ExcelJS from "exceljs";
 import type { MemberRow, ReportRow } from "@/lib/admin/data";
 import { REPORT_REASON_LABEL, OUTCOME_LABEL } from "@/lib/admin/labels";
@@ -126,7 +126,7 @@ export async function buildWorkbook(d: ExportData): Promise<Buffer> {
   const infoRows: [string, string][] = [
     ["만든 시각", `${kst(d.generatedAt.toISOString())!.toISOString().slice(0, 16).replace("T", " ")} (한국 시간)`],
     ["시간", "모든 날짜·시각은 한국 시간이에요."],
-    ["빠진 정보", "이메일, 연락처(인스타그램·카카오톡), 종교, 사진은 넣지 않았어요. 회원을 가리킬 때는 사용자ID를 써주세요."],
+    ["빠진 정보", "이메일, 연락처(인스타그램 아이디), 종교, 사진은 넣지 않았어요. 회원을 가리킬 때는 사용자ID를 써주세요."],
     ["주의", "개인정보가 담긴 파일이에요. 분석이 끝나면 지우고, 메신저·메일로 보내거나 공유 폴더에 올리지 말아주세요."],
     ["회원", "가입한 계정 전체와 진행 단계, 관심·연결 수"],
     ["검사 점수", "채점된 점수 (가치관 원점수, 영역 중요도, 조건, 성격 5요인, 위생, 꾸밈)"],

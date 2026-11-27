@@ -2,7 +2,7 @@
 
 import { randomUUID } from "node:crypto";
 import { redirect } from "next/navigation";
-import { normalizeInstagram, normalizeKakao } from "@/lib/contact";
+import { normalizeInstagram } from "@/lib/contact";
 import { encryptText } from "@/lib/crypto";
 import { kstYear } from "@/lib/day";
 import {
@@ -147,17 +147,14 @@ export async function saveContact(_prev: FormState, formData: FormData): Promise
   const userId = await requireUser();
   if (!(await allow(`contact:${userId}`, 30, 3600))) return { error: TOO_MANY };
   const instagram = normalizeInstagram(String(formData.get("instagram") ?? ""));
-  const kakao = normalizeKakao(String(formData.get("kakao") ?? ""));
   if (instagram === null) return { error: "인스타그램 아이디를 확인해주세요. 영문, 숫자, 마침표, 밑줄만 쓸 수 있어요." };
-  if (kakao === null) return { error: "카카오톡 ID를 확인해주세요. 영문, 숫자, 마침표, 밑줄, 하이픈 4~20자예요." };
-  if (!instagram && !kakao) return { error: "인스타그램과 카카오톡 중 하나 이상 입력해주세요." };
+  if (!instagram) return { error: "인스타그램 아이디를 입력해주세요." };
 
-  let row: { user_id: string; instagram: string | null; kakao: string | null; updated_at: string };
+  let row: { user_id: string; instagram: string; updated_at: string };
   try {
     row = {
       user_id: userId,
-      instagram: instagram ? encryptText(instagram) : null,
-      kakao: kakao ? encryptText(kakao) : null,
+      instagram: encryptText(instagram),
       updated_at: new Date().toISOString(),
     };
   } catch (e) {

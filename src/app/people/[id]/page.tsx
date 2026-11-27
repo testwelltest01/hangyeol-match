@@ -105,14 +105,14 @@ async function PersonGate({ params }: { params: PageProps<"/people/[id]">["param
   const exchanged = Boolean(room?.exchanged_at);
   const unread = room ? ((await unreadCounts(admin, [room], userId!)).get(room.id) ?? 0) : 0;
 
-  let contact: { instagram: string | null; kakao: string | null } | null = null;
+  let contact: { instagram: string | null } | null = null;
   let feedback: { outcome: string } | null = null;
   if (exchanged) {
     const [{ data: c }, { data: fb }] = await Promise.all([
-      admin.from("contacts").select("instagram, kakao").eq("user_id", id).maybeSingle(),
+      admin.from("contacts").select("instagram").eq("user_id", id).maybeSingle(),
       admin.from("meeting_feedback").select("outcome").eq("from_user", userId!).eq("to_user", id).maybeSingle(),
     ]);
-    contact = { instagram: safeDecrypt(c?.instagram ?? null), kakao: safeDecrypt(c?.kakao ?? null) };
+    contact = { instagram: safeDecrypt(c?.instagram ?? null) };
     feedback = fb ?? null;
   }
 
@@ -261,15 +261,6 @@ async function PersonGate({ params }: { params: PageProps<"/people/[id]">["param
                     <dd className="font-semibold">@{contact.instagram}</dd>
                   </div>
                   <CopyButton text={contact.instagram} />
-                </div>
-              )}
-              {contact.kakao && (
-                <div className="flex items-center justify-between gap-3 rounded-xl border border-line bg-surface px-4 py-3">
-                  <div>
-                    <dt className="text-sm text-muted">카카오톡 ID</dt>
-                    <dd className="font-semibold">{contact.kakao}</dd>
-                  </div>
-                  <CopyButton text={contact.kakao} />
                 </div>
               )}
             </dl>

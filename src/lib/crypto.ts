@@ -1,7 +1,7 @@
 import "server-only";
 import { createCipheriv, createDecipheriv, createHmac, randomBytes } from "node:crypto";
 
-// 연락처(인스타그램, 카카오톡 ID)를 DB에 넣기 전에 AES-256-GCM으로 암호화한다.
+// 연락처(인스타그램 아이디)를 DB에 넣기 전에 AES-256-GCM으로 암호화한다.
 // 키는 환경 변수 CONTACT_ENCRYPTION_KEY (32바이트를 base64로). 키를 잃으면 저장된 연락처를 읽을 수 없으니 따로 보관한다.
 
 function key(): Buffer {

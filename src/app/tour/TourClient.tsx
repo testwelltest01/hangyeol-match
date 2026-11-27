@@ -552,7 +552,7 @@ function ContactBox({
           </div>
         </dl>
         <p className="mt-2 text-sm text-ink-soft">
-          체험이라 가려 두었어요. 실제로는 여기에 상대의 인스타그램이나 카카오톡 ID가 보이고 바로 복사할 수 있어요.
+          체험이라 가려 두었어요. 실제로는 여기에 상대의 인스타그램 아이디가 보이고 바로 복사할 수 있어요.
         </p>
         <div className="mt-4">
           <PrimaryButton onClick={onFinish}>체험 마치고 남은 준비 보기</PrimaryButton>

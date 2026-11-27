@@ -231,9 +231,7 @@ async function MemberGate({ params }: { params: PageProps<"/admin/users/[id]">["
               [
                 "연락처",
                 setup?.contact
-                  ? [setup.contact.instagram && "인스타그램", setup.contact.kakao && "카카오톡"].filter(Boolean).join(", ") +
-                    " 등록" +
-                    (setup.contact.instagramVerified ? " · 인스타 인증" : "")
+                  ? "인스타그램 등록" + (setup.contact.instagramVerified ? " · 인스타 인증" : "")
                   : null,
               ],
               ["추천받음", `${recsReceived.count ?? 0}번`],

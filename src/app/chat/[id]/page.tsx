@@ -55,7 +55,7 @@ async function ChatGate({ params }: { params: PageProps<"/chat/[id]">["params"] 
     admin.from("test_scores").select("scores").eq("user_id", userId!).maybeSingle(),
     admin.from("test_scores").select("scores").eq("user_id", id).maybeSingle(),
     // 연락처는 둘 다 '연락처 전달'을 누른 뒤에만 읽는다
-    room.exchanged_at ? admin.from("contacts").select("instagram, kakao").eq("user_id", id).maybeSingle() : Promise.resolve({ data: null }),
+    room.exchanged_at ? admin.from("contacts").select("instagram").eq("user_id", id).maybeSingle() : Promise.resolve({ data: null }),
   ]);
   const instagramVerified = contactRow.data ? (await igVerifiedSet(admin, [id])).has(id) : false;
   if (!profile.data) notFound();
@@ -64,7 +64,7 @@ async function ChatGate({ params }: { params: PageProps<"/chat/[id]">["params"] 
   const tip = both ? talkingPoint(...both) : null;
   const common = both ? commonGround(...both) : null;
   const contact = contactRow.data
-    ? { instagram: safeDecrypt(contactRow.data.instagram), kakao: safeDecrypt(contactRow.data.kakao), instagramVerified }
+    ? { instagram: safeDecrypt(contactRow.data.instagram), instagramVerified }
     : null;
 
   return (

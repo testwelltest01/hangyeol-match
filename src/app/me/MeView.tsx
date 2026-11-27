@@ -34,7 +34,7 @@ function stepSub(s: SetupStep, setup: MySetup): string {
     if (s.id === "illustration") {
       return setup.illustration.drawing ? "AI가 그리고 있어요 (1~2분)" : "사진 2장과 자기소개로 AI가 그려요. 추천 카드에 보여요";
     }
-    return { profile: "지역·키·자기소개", filters: "나이·지역·키 같은 조건", photos: "얼굴·전신 2장", contact: "인스타그램 또는 카카오톡 ID" }[s.id];
+    return { profile: "지역·키·자기소개", filters: "나이·지역·키 같은 조건", photos: "얼굴·전신 2장", contact: "인스타그램 아이디" }[s.id];
   }
   switch (s.id) {
     case "profile":
@@ -44,11 +44,7 @@ function stepSub(s: SetupStep, setup: MySetup): string {
     case "photos":
       return "얼굴·전신 2장을 올렸어요";
     case "contact":
-      return (
-        [setup.contact?.instagram && "인스타그램", setup.contact?.kakao && "카카오톡"].filter(Boolean).join(", ") +
-        " 등록" +
-        (setup.contact?.instagramVerified ? " · 인스타 인증" : "")
-      );
+      return setup.contact?.instagramVerified ? "인스타그램 등록 · 인스타 인증" : "인스타그램 등록";
     case "illustration":
       return "추천 카드에 실제 사진 대신 보여요";
   }
