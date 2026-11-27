@@ -30,5 +30,5 @@ export async function finishIdentity(userId: string, attemptId: string): Promise
   );
 
   const setup = await loadMySetup(userId);
-  return { ok: true, next: setup ? nextSetupPath(setup, "identity") : "/match", changed };
+  return { ok: true, next: setup ? nextSetupPath(setup) : "/match", changed };
 }

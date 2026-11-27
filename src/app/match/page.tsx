@@ -6,8 +6,6 @@ import { PersonCardView } from "@/components/PersonCard";
 import { ReactButtons } from "@/components/ReactButtons";
 import { RefreshCoupon } from "@/components/RefreshCoupon";
 import { TourInvite } from "@/components/TourInvite";
-import { needsIgVerify } from "@/lib/instagram/rules";
-import { igOfficial } from "@/lib/instagram/server";
 import type { PersonCard } from "@/lib/match/dashboard";
 import { setupSteps } from "@/lib/match/me";
 import { loadMatch, MatchFrame, MatchNotices } from "./frame";
@@ -22,13 +20,13 @@ export default function MatchPage() {
 }
 
 /** 오늘 추천받은 사람은 관심·수락이 진행돼도 하루 동안 카드에 남기고, 지금 단계를 한 줄로 알려준다 */
-function todayState(c: PersonCard, needsVerify: boolean): { actions: ReactNode; detailLabel?: string; detailButton?: boolean } {
+function todayState(c: PersonCard): { actions: ReactNode; detailLabel?: string; detailButton?: boolean } {
   const note = (text: string, strong = false) => (
     <p className={`text-sm ${strong ? "font-semibold text-indigo" : "text-moss"}`}>{text}</p>
   );
   switch (c.stage) {
     case "new":
-      return { actions: <ReactButtons targetId={c.id} needsVerify={needsVerify} /> };
+      return { actions: <ReactButtons targetId={c.id} /> };
     case "waiting_interest":
       return { actions: note("관심을 보냈어요. 상대의 답을 기다리고 있어요.") };
     case "connected":
@@ -47,8 +45,6 @@ const secondaryLink = "inline-block rounded-full border border-primary px-5 py-2
 async function TodayGate() {
   const data = await loadMatch();
   const { setup, ready, d } = data;
-  // 관심을 보내려면 인스타 인증이 필요하다 (가입할 때가 아니라 누군가와 연결되려는 첫 순간에)
-  const needsVerify = needsIgVerify({ official: igOfficial(), verified: Boolean(setup?.contact?.instagramVerified) });
 
   if (!ready) {
     return (
@@ -113,7 +109,7 @@ async function TodayGate() {
       ) : (
         <div className="space-y-4">
           {d.today.map((c) => {
-            const { actions, detailLabel, detailButton } = todayState(c, needsVerify);
+            const { actions, detailLabel, detailButton } = todayState(c);
             return <PersonCardView key={c.id} card={c} actions={actions} detailLabel={detailLabel} detailButton={detailButton} />;
           })}
         </div>

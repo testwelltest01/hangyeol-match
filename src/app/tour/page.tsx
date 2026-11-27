@@ -43,13 +43,9 @@ export default function TourPage() {
 
 /** 각 단계 설명과 걸리는 시간(분) */
 const STEP_INFO: Record<string, { detail: string; minutes: number | null }> = {
-  basic: { detail: "닉네임·성별·출생연도", minutes: 1 },
-  test: { detail: "연락·갈등·돈·주말 같은 가치관 검사. 끝나면 연애 리포트가 나와요", minutes: 11 },
-  profile: { detail: "지역·키·자기소개", minutes: 3 },
+  basic: { detail: "닉네임·성별·출생연도와 꼭 맞아야 하는 조건 4가지", minutes: 2 },
+  profile: { detail: "지역·키·자기소개와 사진 2장", minutes: 5 },
   filters: { detail: "나이·지역·키처럼 꼭 맞았으면 하는 조건", minutes: 2 },
-  photos: { detail: "얼굴·전신 2장. AI가 더 잘 나오는 방법을 알려줘요", minutes: 3 },
-  contact: { detail: "둘 다 '연락처 전달'을 누르기 전에는 상대에게 보이지 않아요", minutes: 1 },
-  identity: { detail: "휴대폰으로 나이·성별을 확인해요. 이름·번호는 저장하지 않아요", minutes: 1 },
 };
 
 /** 아직 아무것도 채우지 않은 상태 (단계 이름·주소를 매칭 준비 목록과 똑같이 쓰려고) */
@@ -61,7 +57,7 @@ const EMPTY_SETUP: MySetup = {
   matchProfile: null,
   photos: { face: null, body: null },
   identityVerified: false,
-  identityAvailable: true,
+  identityAvailable: false,
   contact: null,
   consents: { religion: false, photoOverseas: false, single: false },
   suspended: false,
@@ -75,8 +71,7 @@ function buildJourney(progress: Progress, setup: MySetup | null): JourneyStep[] 
   return [
     loggedIn
       ? step("basic", "기본 정보", "/onboarding", progress !== "onboarding")
-      : { id: "basic", label: "가입·기본 정보", href: "/start", done: false, detail: "이메일 인증 후 닉네임·성별·출생연도", minutes: 2 },
-    step("test", "가치관 검사", "/test", progress === "report"),
+      : { id: "basic", label: "가입·기본 정보", href: "/start", done: false, detail: "이메일 인증 후 닉네임·성별·출생연도와 조건 4가지", minutes: 3 },
     ...setupSteps(setup ?? EMPTY_SETUP).map((s) => step(s.id, s.label, s.href, setup ? s.done : false)),
   ];
 }

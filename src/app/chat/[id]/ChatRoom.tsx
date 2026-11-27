@@ -191,6 +191,11 @@ export function ChatRoom({ otherId, name, initialMessages, initialState, initial
     startContact(async () => {
       const res = await setContactShare(otherId, on);
       if (!res.ok) {
+        // 인스타 아이디를 아직 안 넣었거나 인증 전이면 그 화면으로 보낸다 (돌아오면 여기서 이어서)
+        if (res.needsContact) {
+          router.push(`/me/contact?next=${encodeURIComponent(`/chat/${otherId}`)}`);
+          return;
+        }
         setError(res.error);
         return;
       }

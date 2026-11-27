@@ -46,7 +46,7 @@ async function PhotosGate() {
   ]);
   const remaining = remainingUploads((attempts ?? []).map((a) => a.result));
   const done = Boolean(face && body);
-  const nextStep = nextSetupStep(setup, "photos");
+  const nextStep = nextSetupStep(setup);
 
   return (
     <div className="mt-8 space-y-10">

@@ -9,9 +9,12 @@ import { saveContact, type FormState } from "../actions";
 
 export function ContactForm({
   initial,
+  next,
   verifiedInstagram = null,
 }: {
   initial: { instagram: string };
+  /** 저장한 뒤 돌아갈 곳 (대화방의 '연락처 전달'에서 왔을 때) */
+  next?: string;
   /** 인스타 확인을 마친 아이디. 입력칸을 다른 값으로 바꿔 저장하면 확인이 풀린다 */
   verifiedInstagram?: string | null;
 }) {
@@ -21,6 +24,7 @@ export function ContactForm({
 
   return (
     <form action={action} className="mt-8 space-y-7">
+      {next && <input type="hidden" name="next" value={next} />}
       <label className="block">
         <span className="flex items-center gap-2 text-sm font-semibold">
           인스타그램 아이디

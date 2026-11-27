@@ -42,7 +42,7 @@ async function IdentityGate({ searchParams }: { searchParams: PageProps<"/me/ide
   const [mine, setup] = await Promise.all([myIdentity(admin, userId), loadMySetup(userId)]);
 
   if (mine) {
-    const next = setup ? nextSetupStep(setup, "identity") : null;
+    const next = setup ? nextSetupStep(setup) : null;
     return (
       <div className="mt-6">
         <div className="flex items-center gap-2 rounded-2xl bg-moss/10 px-4 py-4">

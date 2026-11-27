@@ -2,11 +2,9 @@ import type { ReactNode } from "react";
 import { DeleteAccount } from "@/app/report/DeleteAccount";
 import { Avatar, ListGroup, ListRow, NextStepCard, StatusChip } from "@/components/app-ui";
 import {
-  IconCamera,
   IconDoc,
   IconGrain,
   IconIdCard,
-  IconLink,
   IconLock,
   IconSliders,
 } from "@/components/icons";
@@ -22,34 +20,21 @@ import { SignOutButton } from "./SignOutButton";
 const STEP_ICON: Record<SetupStep["id"], ReactNode> = {
   profile: <IconIdCard size={20} />,
   filters: <IconSliders size={20} />,
-  photos: <IconCamera size={20} />,
-  contact: <IconLink size={20} />,
-  identity: <IconLock size={20} />,
 };
 
 /** 완료한 단계의 둘째 줄: 지금 채워진 내용을 짧게 */
 function stepSub(s: SetupStep, setup: MySetup): string {
   if (!s.done) {
-    return {
-      profile: "지역·키·자기소개",
-      filters: "나이·지역·키 같은 조건",
-      photos: "얼굴·전신 2장",
-      contact: "인스타그램 아이디",
-      identity: "휴대폰으로 나이·성별을 확인해요",
-    }[s.id];
+    // 내 정보는 자기소개와 사진 두 화면이 한 단계다. 어디까지 했는지 알려준다
+    if (s.id === "profile") return setup.matchProfile ? "사진 2장만 올리면 끝나요" : "지역·키·자기소개와 사진 2장";
+    return "나이·지역·키 같은 조건";
   }
-  switch (s.id) {
-    case "profile":
-      return setup.matchProfile ? personLine({ birthYear: setup.birthYear, region: setup.matchProfile.region, height: setup.matchProfile.height }) : "";
-    case "filters":
-      return "꼭·되도록 조건을 정했어요";
-    case "photos":
-      return "얼굴·전신 2장을 올렸어요";
-    case "contact":
-      return setup.contact?.instagramVerified ? "인스타그램 등록 · 인스타 인증" : "인스타그램 등록";
-    case "identity":
-      return "휴대폰으로 확인했어요";
+  if (s.id === "profile") {
+    return setup.matchProfile
+      ? personLine({ birthYear: setup.birthYear, region: setup.matchProfile.region, height: setup.matchProfile.height })
+      : "";
   }
+  return "꼭·되도록 조건을 정했어요";
 }
 
 /** 내 정보 화면: 나, 매칭 준비, 매칭 정보 목록, 앱·알림, 매칭 쉬기, 계정 */

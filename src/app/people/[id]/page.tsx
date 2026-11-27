@@ -13,8 +13,7 @@ import { Shell } from "@/components/Shell";
 import { Notice } from "@/components/ui";
 import { getChatRoom, unreadCounts } from "@/lib/chat/server";
 import { decryptText } from "@/lib/crypto";
-import { needsIgVerify } from "@/lib/instagram/rules";
-import { igOfficial, igVerifiedSet } from "@/lib/instagram/server";
+import { igVerifiedSet } from "@/lib/instagram/server";
 import { loadExtraResults, sharedScores } from "@/lib/extra/server";
 import { EXTRA_TESTS, extraCommonalities, summarizeExtra } from "@/lib/extra/tests";
 import { commonGround, domainComparison, profileChips, recommendationReason, talkingPoint } from "@/lib/match/explain";
@@ -73,10 +72,8 @@ async function PersonGate({ params }: { params: PageProps<"/people/[id]">["param
     loadExtraResults(admin, id),
     loadExtraResults(admin, userId!),
   ]);
-  const igVerified = await igVerifiedSet(admin, [id, userId!]);
+  const igVerified = await igVerifiedSet(admin, [id]);
   const instagramVerified = igVerified.has(id);
-  // 관심을 보내려면 내 인스타 인증이 필요하다 (가입할 때가 아니라 누군가와 연결되려는 첫 순간에)
-  const needsVerify = needsIgVerify({ official: igOfficial(), verified: igVerified.has(userId!) });
   if (!profile.data || !mp.data || !theirScores.data) notFound();
 
   const mine = myScores.data!.scores as Scores;
@@ -213,7 +210,7 @@ async function PersonGate({ params }: { params: PageProps<"/people/[id]">["param
       )}
 
       <section className="mt-10 border-t border-line pt-8">
-        {stage === "new" && <ReactButtons targetId={id} needsVerify={needsVerify} />}
+        {stage === "new" && <ReactButtons targetId={id} />}
         {stage === "waiting_interest" && (
           <Notice>관심을 보냈어요. {name}님도 관심을 보내면 서로의 사진이 공개돼요.</Notice>
         )}

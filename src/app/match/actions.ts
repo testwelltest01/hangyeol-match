@@ -3,8 +3,6 @@
 import { after as afterResponse } from "next/server";
 import { closeChatRoom, getChatRoom, openChatRoom } from "@/lib/chat/server";
 import { matchDay } from "@/lib/day";
-import { needsIgVerify } from "@/lib/instagram/rules";
-import { igOfficial, myIgVerification } from "@/lib/instagram/server";
 import { loadCoupons } from "@/lib/match/coupons";
 import { isReady, loadMySetup } from "@/lib/match/me";
 import { refreshTargets } from "@/lib/match/rules";
@@ -32,12 +30,6 @@ export async function react(targetId: string, kind: (typeof KINDS)[number]): Pro
   const now = new Date().toISOString();
 
   if (stage !== "new") return { ok: false, error: "이미 답했거나 볼 수 없는 사람이에요." };
-
-  // 관심을 보내려면 인스타 인증이 필요하다 (넘기기는 그냥 된다).
-  // 서로 관심이면 바로 대화방이 열리고 거기서 인스타 아이디를 주고받으니, 양쪽이 이 자리를 지나면 늘 인증된 상태다
-  if (kind === "interest" && needsIgVerify({ official: igOfficial(), verified: Boolean(await myIgVerification(admin, userId)) })) {
-    return { ok: false, error: "관심을 보내려면 인스타 인증이 필요해요. 내 정보 → 연락처에서 할 수 있어요." };
-  }
 
   const { error } = await admin
     .from("reactions")

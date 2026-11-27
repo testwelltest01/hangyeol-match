@@ -82,22 +82,27 @@ export async function loadMySetup(userId: string): Promise<MySetup | null> {
   };
 }
 
-export type SetupStep = { id: "profile" | "filters" | "photos" | "contact" | "identity"; label: string; href: string; done: boolean };
+export type SetupStep = { id: "profile" | "filters"; label: string; href: string; done: boolean };
 
 /**
- * 매칭 준비 단계. 친구 평가는 조건이 아니다(평가를 받으면 새로고침 쿠폰).
+ * 매칭 준비 단계. 두 단계뿐이다 (2026-11-27 사용자 결정: 소개받기 전에 할 일이 많아 보이면 안 된다).
+ * - 사진은 '내 정보 입력하기' 안에 들어간다 (화면은 /me/profile → /me/photos로 이어진다)
+ * - 인스타그램 아이디는 연락처를 주고받을 때 받는다 (그전에는 쓸 일이 없다)
+ * - 휴대폰 본인인증은 목록에 넣지 않는다
+ * - 결 검사(68문항)는 선택이라 목록에 없다
+ * 친구 평가도 조건이 아니다(평가를 받으면 새로고침 쿠폰).
  */
 export function setupSteps(s: MySetup): SetupStep[] {
+  const photosDone = Boolean(s.photos.face && s.photos.body);
   return [
-    { id: "profile", label: "내 정보와 자기소개", href: "/me/profile", done: Boolean(s.matchProfile) },
+    {
+      id: "profile",
+      label: "내 정보 입력하기",
+      // 자기소개를 먼저, 그다음 사진. 한 단계로 보이지만 화면은 둘이다
+      href: s.matchProfile ? "/me/photos" : "/me/profile",
+      done: Boolean(s.matchProfile) && photosDone,
+    },
     { id: "filters", label: "원하는 상대 조건", href: "/me/filters", done: Boolean(s.matchProfile) },
-    { id: "photos", label: "사진 2장", href: "/me/photos", done: Boolean(s.photos.face && s.photos.body) },
-    { id: "contact", label: "인스타그램 아이디", href: "/me/contact", done: Boolean(s.contact?.instagram) },
-    // 휴대폰 본인인증 (2026-11-27 사용자 결정: 소개받기 전 필수). 나이·성별을 확인하고 정지된 채 탈퇴한 사람을 막는다.
-    // 업체 키가 아직 없으면(identityEnabled false) 단계에서 빼서 서비스가 멈추지 않게 한다 — 그 판단은 부르는 쪽에서 넘긴다
-    ...(s.identityAvailable
-      ? [{ id: "identity" as const, label: "휴대폰 본인인증", href: "/me/identity", done: s.identityVerified }]
-      : []),
   ];
 }
 

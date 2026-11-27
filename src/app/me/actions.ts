@@ -167,8 +167,13 @@ export async function saveContact(_prev: FormState, formData: FormData): Promise
   // 인스타 아이디를 확인한 아이디와 다르게 바꾸거나 지우면 '인스타 인증'을 푼다
   await syncIgVerification(admin, userId, instagram);
 
+  // 대화방의 '연락처 전달'에서 왔으면 그 대화방으로 돌아간다.
+  // 바깥 주소로 튕기지 않게 '/'로 시작하는 우리 쪽 경로만 받는다
+  const next = String(formData.get("next") ?? "");
+  if (/^\/(?!\/)/.test(next)) redirect(next);
+
   const setup = await loadMySetup(userId);
-  redirect(setup ? nextSetupPath(setup, "contact") : "/match");
+  redirect(setup ? nextSetupPath(setup) : "/match");
 }
 
 // ---------------------------------------------------------------------------

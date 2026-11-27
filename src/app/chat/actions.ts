@@ -3,11 +3,13 @@
 import { after } from "next/server";
 import { chatState, getChatRoom, openChatRoom, type ChatMessageView, type ChatState } from "@/lib/chat/server";
 import { checkChatMessage, MESSAGES_PER_PERSON } from "@/lib/chat/rules";
+import { needsIgVerify } from "@/lib/instagram/rules";
+import { igOfficial, myIgVerification } from "@/lib/instagram/server";
 import { pairContext } from "@/lib/match/context";
 import { notifyChatMessage, notifyPair } from "@/lib/push/server";
 import { allow } from "@/lib/security";
 
-type Fail = { ok: false; error: string };
+type Fail = { ok: false; error: string; /** 인스타 아이디가 없거나 인증 전이면 연락처 화면으로 보낸다 */ needsContact?: boolean };
 
 const STATUS_ERROR: Record<string, string> = {
   limit: `메시지는 한 사람당 ${MESSAGES_PER_PERSON}개까지 보낼 수 있어요. 더 이야기하고 싶으면 '연락처 전달'을 눌러보세요.`,
@@ -55,8 +57,16 @@ export async function setContactShare(otherId: string, on: boolean): Promise<{ o
   const r = await roomFor(otherId, "contact");
   if ("error" in r) return { ok: false, error: r.error ?? "잘못된 요청이에요." };
   if (on) {
-    const { data: contact } = await r.admin.from("contacts").select("user_id").eq("user_id", r.userId).maybeSingle();
-    if (!contact) return { ok: false, error: "내 정보에서 연락처를 먼저 등록해주세요." };
+    // 인스타 아이디는 여기서 받는다 (2026-11-27 사용자 결정: 가입할 때 미리 받지 않는다).
+    // 주고받는 건 전화번호가 아니라 인스타 계정이고, 그 계정이 본인 것인지도 이 자리에서 확인한다
+    const { data: contact } = await r.admin.from("contacts").select("instagram").eq("user_id", r.userId).maybeSingle();
+    if (!contact?.instagram) {
+      return { ok: false, error: "인스타그램 아이디를 먼저 등록해주세요.", needsContact: true };
+    }
+    const verified = Boolean(await myIgVerification(r.admin, r.userId));
+    if (needsIgVerify({ official: igOfficial(), verified })) {
+      return { ok: false, error: "인스타 인증을 먼저 해주세요.", needsContact: true };
+    }
   }
   const { data, error } = await r.admin.rpc("set_contact_request", { p_room: r.room.id, p_user: r.userId, p_on: on });
   const row = Array.isArray(data) ? data[0] : null;

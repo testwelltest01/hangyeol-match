@@ -1,9 +1,6 @@
 import Link from "next/link";
 import { EmptyState } from "@/components/app-ui";
 import { IconHeart } from "@/components/icons";
-import { Callout } from "@/components/app-ui";
-import { needsIgVerify } from "@/lib/instagram/rules";
-import { igOfficial } from "@/lib/instagram/server";
 import { daysLeftLabel, INTEREST_RESPONSE_DAYS } from "@/lib/match/rules";
 import { loadMatch, MatchFrame, MatchNotices, PairRow, Section } from "../frame";
 
@@ -17,10 +14,8 @@ export default function InterestPage() {
 
 async function InterestGate() {
   const data = await loadMatch();
-  const { d, setup } = data;
+  const { d } = data;
   const empty = d.received.length === 0 && d.sentInterest.length === 0;
-  // 나에게 온 관심에 답하려면 내 인스타 인증이 필요하다
-  const needsVerify = needsIgVerify({ official: igOfficial(), verified: Boolean(setup?.contact?.instagramVerified) });
 
   return (
     <>
@@ -38,17 +33,6 @@ async function InterestGate() {
         />
       ) : (
         <div className="space-y-8">
-          {needsVerify && d.received.length > 0 && (
-            <Callout
-              action={
-                <Link href="/me/contact" className="text-[14px] font-semibold text-indigo underline underline-offset-4">
-                  인스타 인증하기
-                </Link>
-              }
-            >
-              관심에 답하려면 인스타 인증이 필요해요. 서로 관심을 보내면 대화방에서 인스타 아이디를 주고받게 돼요.
-            </Callout>
-          )}
           {d.received.length > 0 && (
             <Section
               title="나에게 관심을 보냈어요"
