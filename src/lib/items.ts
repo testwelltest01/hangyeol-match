@@ -320,14 +320,23 @@ const valueSteps: Step[] = DOMAINS.map((d) => ({
   ],
 }));
 
-export const STEPS: Step[] = [
-  ...valueSteps,
+/**
+ * 소개를 받으려면 꼭 해야 하는 단계. 매칭 조건(하드 필터)에 쓰는 4문항만 남긴다.
+ * 2026-11-27 사용자 결정: 가입하고 소개받기까지 할 일이 너무 많다는 피드백에 따라
+ * 긴 검사를 가입 플로우에서 빼고 선택으로 돌렸다.
+ */
+export const REQUIRED_STEPS: Step[] = [
   {
     id: "dealbreakers",
     title: "꼭 맞아야 하는 조건",
-    guide: "나중에 매칭 조건으로 쓸 수 있어요. 지금 생각에 가장 가까운 걸 골라주세요.",
+    guide: "매칭 조건으로 쓰는 네 가지예요. 지금 생각에 가장 가까운 걸 골라주세요.",
     items: DEALBREAKER_ITEMS,
   },
+];
+
+/** 선택 단계(결 검사). 하면 리포트와 추천 이유·대화 소재가 붙는다. */
+export const OPTIONAL_STEPS: Step[] = [
+  ...valueSteps,
   {
     id: "personality-1",
     title: "성격 (1/2)",
@@ -354,6 +363,8 @@ export const STEPS: Step[] = [
   },
 ];
 
+export const STEPS: Step[] = [...REQUIRED_STEPS, ...OPTIONAL_STEPS];
+
 export const ALL_ITEMS: Item[] = STEPS.flatMap((s) => s.items);
 
 export type Answers = Record<string, number | string>;
@@ -377,10 +388,20 @@ export function isStepComplete(step: Step, answers: Answers, gender: TestGender)
   return visibleItems(step, gender).every((item) => !isRequired(item) || answers[item.id] !== undefined);
 }
 
-/** 처음으로 덜 끝난 단계의 번호. 모두 끝났으면 STEPS.length */
-export function firstIncompleteStep(answers: Answers, gender: TestGender): number {
-  const i = STEPS.findIndex((s) => !isStepComplete(s, answers, gender));
-  return i === -1 ? STEPS.length : i;
+/** 처음으로 덜 끝난 단계의 번호. 모두 끝났으면 steps.length */
+export function firstIncompleteStep(answers: Answers, gender: TestGender, steps: Step[] = STEPS): number {
+  const i = steps.findIndex((s) => !isStepComplete(s, answers, gender));
+  return i === -1 ? steps.length : i;
+}
+
+/** 필수 단계(딜브레이커)에 모두 답했는지 */
+export function hasRequiredAnswers(answers: Answers, gender: TestGender): boolean {
+  return REQUIRED_STEPS.every((s) => isStepComplete(s, answers, gender));
+}
+
+/** 선택 단계(결 검사)까지 모두 답했는지 */
+export function hasOptionalAnswers(answers: Answers, gender: TestGender): boolean {
+  return OPTIONAL_STEPS.every((s) => isStepComplete(s, answers, gender));
 }
 
 /** 응답 값이 해당 문항에서 허용되는 값인지 확인한다 (서버에서 저장 전에 사용). */

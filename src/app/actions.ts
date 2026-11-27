@@ -2,7 +2,14 @@
 
 import { randomBytes } from "node:crypto";
 import { redirect } from "next/navigation";
-import { OBSERVER_ITEMS, STEPS, TEST_VERSION, firstIncompleteStep, sanitizeAnswers, type Answers } from "@/lib/items";
+import {
+  OBSERVER_ITEMS,
+  TEST_VERSION,
+  hasOptionalAnswers,
+  hasRequiredAnswers,
+  sanitizeAnswers,
+  type Answers,
+} from "@/lib/items";
 import { computeScores } from "@/lib/scoring";
 import { createAdminClient } from "@/lib/supabase/admin";
 import { allow, clientIp, TOO_MANY } from "@/lib/security";
@@ -76,7 +83,10 @@ export async function confirmSingle(): Promise<{ ok: boolean; error?: string }> 
   return error ? { ok: false, error: "저장하지 못했어요. 잠시 후 다시 시도해주세요." } : { ok: true };
 }
 
-/** 검사 한 단계를 저장한다. 마지막 단계까지 끝나면 점수를 계산해 저장한다. */
+/**
+ * 검사 한 단계를 저장한다. 필수 단계(딜브레이커)를 끝내면 점수를 계산해 저장하고,
+ * 그 뒤 선택 단계(결 검사)를 할 때마다 점수를 다시 계산해 덮어쓴다.
+ */
 export async function saveAnswers(partial: Record<string, unknown>): Promise<{ ok: boolean; done: boolean; error?: string }> {
   const userId = await getUserId();
   if (!userId) return { ok: false, done: false, error: "로그인이 풀렸어요. 다시 로그인해주세요." };
@@ -95,7 +105,9 @@ export async function saveAnswers(partial: Record<string, unknown>): Promise<{ o
   if (gender !== "male" && gender !== "female") return { ok: false, done: false, error: "프로필을 먼저 만들어주세요." };
 
   const merged: Answers = sanitizeAnswers({ ...((existing?.answers as Record<string, unknown>) ?? {}), ...partial });
-  const done = firstIncompleteStep(merged, gender) === STEPS.length;
+  // 점수를 계산할 수 있는 시점 = 매칭 조건에 쓰는 필수 4문항이 다 있을 때
+  const scorable = hasRequiredAnswers(merged, gender);
+  const done = scorable && hasOptionalAnswers(merged, gender);
   const now = new Date().toISOString();
 
   const { error } = await admin.from("test_answers").upsert({
@@ -107,7 +119,7 @@ export async function saveAnswers(partial: Record<string, unknown>): Promise<{ o
   });
   if (error) return { ok: false, done: false, error: "저장하지 못했어요. 다시 시도해주세요." };
 
-  if (done) {
+  if (scorable) {
     const scores = computeScores(merged, gender);
     const { error: scoreError } = await admin
       .from("test_scores")
@@ -115,7 +127,7 @@ export async function saveAnswers(partial: Record<string, unknown>): Promise<{ o
     if (scoreError) return { ok: false, done: false, error: "결과를 계산하지 못했어요. 다시 시도해주세요." };
   }
 
-  return { ok: true, done };
+  return { ok: true, done: scorable };
 }
 
 /** 친구 평가 링크용 토큰. 이미 있으면 그대로 쓴다. */

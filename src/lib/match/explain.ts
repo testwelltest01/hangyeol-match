@@ -37,8 +37,15 @@ function domainSims(viewer: Scores, cand: Scores): DomainSim[] {
   }));
 }
 
+/** 조건만 맞춰 추천한 경우의 이유. 결 검사를 안 하면 가치관 유사도를 알 수 없다 */
+const FILTER_ONLY_REASON = "서로 걸어둔 조건에 맞아서 추천했어요.";
+const FILTER_ONLY_REASON_ME = "서로 걸어둔 조건에 맞아서 추천했어요. 결 검사를 하면 어떤 생각이 비슷한지도 알려드려요.";
+
 /** 예: "연락 빈도 기대와 주말 보내는 방식이 비슷해서 추천했어요." */
 export function recommendationReason(viewer: Scores, cand: Scores): string {
+  if (!viewer.detailed) return FILTER_ONLY_REASON_ME;
+  if (!cand.detailed) return FILTER_ONLY_REASON;
+
   const top = domainSims(viewer, cand)
     .sort((a, b) => b.sim - a.sim || b.weight - a.weight)
     .slice(0, 2);
@@ -49,6 +56,7 @@ export function recommendationReason(viewer: Scores, cand: Scores): string {
 
 /** 둘 다 신경 쓰는데 가장 다른 영역. 없으면 null */
 export function talkingPoint(viewer: Scores, cand: Scores): string | null {
+  if (!viewer.detailed || !cand.detailed) return null;
   const diff = domainSims(viewer, cand)
     .filter((d) => viewer.values.importance[d.domain] >= 3 && d.sim < 0.7)
     .sort((a, b) => a.sim - b.sim)[0];
@@ -58,6 +66,7 @@ export function talkingPoint(viewer: Scores, cand: Scores): string | null {
 
 /** 두 사람이 가장 비슷한 영역 한 줄 (첫 만남 팁의 '공통점'). 충분히 비슷한 영역이 없으면 null */
 export function commonGround(viewer: Scores, cand: Scores): string | null {
+  if (!viewer.detailed || !cand.detailed) return null;
   const top = domainSims(viewer, cand).sort((a, b) => b.sim - a.sim || b.weight - a.weight)[0];
   if (!top || top.sim < 0.7) return null;
   return `${josa(DOMAIN_PHRASE[top.domain], "이", "가")} 가장 비슷해요. 만나서 '저도요'가 나오기 쉬운 이야기예요.`;
@@ -65,6 +74,7 @@ export function commonGround(viewer: Scores, cand: Scores): string | null {
 
 /** 카드에 붙이는 짧은 성향 3개: 가장 뚜렷하게 기운 답부터 */
 export function profileChips(scores: Scores, count = 3): string[] {
+  if (!scores.detailed) return [];
   return VALUE_ITEMS.map((v) => ({ v, value: scores.values.items[v.id] }))
     .filter(({ value }) => value <= 2 || value >= 5)
     .sort((x, y) => Math.abs(y.value - 3.5) - Math.abs(x.value - 3.5))
@@ -74,6 +84,7 @@ export function profileChips(scores: Scores, count = 3): string[] {
 
 /** 두 사람이 영역별로 얼마나 비슷한지 (0~100, 높은 순) */
 export function domainComparison(viewer: Scores, cand: Scores): { domain: Domain; label: string; percent: number }[] {
+  if (!viewer.detailed || !cand.detailed) return [];
   const label = Object.fromEntries(DOMAINS.map((d) => [d.id, d.label])) as Record<Domain, string>;
   return domainSims(viewer, cand)
     .map((d) => ({ domain: d.domain, label: label[d.domain], percent: Math.round(d.sim * 100) }))

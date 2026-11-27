@@ -11,12 +11,12 @@ import { Shell } from "@/components/Shell";
 
 const STEPS = [
   {
-    title: "11분 검사",
-    body: "연락, 돈, 다툰 뒤, 주말처럼 연애에서 실제로 부딪히는 8가지 생활 영역과 성격을 물어요.",
+    title: "꼭 맞아야 하는 조건 4가지",
+    body: "결혼 의사, 자녀 계획, 흡연, 음주. 여기까지 답하면 소개를 받을 수 있어요.",
   },
   {
-    title: "나의 연애 결 리포트",
-    body: "내가 어떤 사람과 편한지, 결이 다른 사람과는 어떤 순간에 오해가 생기기 쉬운지 알려드려요.",
+    title: "내 정보와 사진",
+    body: "나이·지역·키·자기소개, 원하는 상대 조건, 사진 2장, 연락처를 채워요.",
   },
   {
     title: "매일 저녁 8시, 한 사람 소개",
@@ -83,8 +83,8 @@ export default function Home() {
 
       <div className="mt-9">
         {/* 카카오톡 등 앱 안 브라우저에서 누르면 Safari(아이폰)·기본 브라우저로 넘겨 연다 (가입·로그인이 앱 창에 묶이지 않게) */}
-        <OpenInBrowserLink href="/start">검사 시작하기</OpenInBrowserLink>
-        <p className="mt-3 text-center text-sm text-muted">약 11분이면 끝나고, 무료예요.</p>
+        <OpenInBrowserLink href="/start">무료로 시작하기</OpenInBrowserLink>
+        <p className="mt-3 text-center text-sm text-muted">가입하고 조건 4가지만 답하면 소개가 시작돼요. 모두 무료예요.</p>
         <div className="mt-5">
           <OpenInBrowserLink href="/tour" variant="secondary">
             가입 없이 가상 매칭 먼저 해보기

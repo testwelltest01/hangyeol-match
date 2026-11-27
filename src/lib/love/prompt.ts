@@ -179,8 +179,13 @@ export function buildUserInput(ctx: LoveContext): string {
   lines.push("");
 
   const main = ctx.main;
-  if (!main) {
-    lines.push("## 기본 검사 결과: 없음 (가입 전에 한 검사라 연애 상황 검사 결과만 있어요)");
+  // 기본 검사의 결 검사(가치관·성격)는 선택이다. 안 했으면 그 자리는 없는 것으로 둔다 (중립값을 보내면 AI가 짐작해버린다)
+  if (!main || !main.detailed) {
+    lines.push(
+      main
+        ? "## 기본 검사 결과: 없음 (결 검사를 아직 안 했어요. 연애 상황 검사 결과만 있어요)"
+        : "## 기본 검사 결과: 없음 (가입 전에 한 검사라 연애 상황 검사 결과만 있어요)",
+    );
     if (ctx.extraChips.length) {
       lines.push("", "## 추가 검사 요약");
       for (const c of ctx.extraChips) lines.push(`- ${c}`);

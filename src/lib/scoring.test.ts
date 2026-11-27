@@ -19,6 +19,7 @@ import {
   directionalScore,
   domainSimilarity,
   mutualScore,
+  NEUTRAL_MATCH_SCORE,
   scoreBigFive,
 } from "./scoring";
 import { buildReport, leanOf } from "./report";
@@ -105,10 +106,22 @@ describe("성격 채점", () => {
 });
 
 describe("전체 채점", () => {
-  it("필수 응답이 빠지면 에러", () => {
+  it("매칭 조건 문항이 빠지면 에러", () => {
     const a = fullAnswers();
-    delete a.V07;
-    expect(() => computeScores(a, "male")).toThrow(/V07/);
+    delete a.D3;
+    expect(() => computeScores(a, "male")).toThrow(/D3/);
+  });
+
+  it("결 검사(선택)를 안 하면 detailed: false로 딜브레이커만 채운다", () => {
+    const s = computeScores({ D1: "yes", D2: "yes", D3: "no", D4: "sometimes" }, "male");
+    expect(s.detailed).toBe(false);
+    expect(s.dealbreakers).toEqual({ marriage: "yes", children: "yes", smoking: "no", drinking: "sometimes" });
+    // 중립값으로 채워져 있어도 추천 점수는 '잘 맞는다'로 읽히지 않는다
+    expect(mutualScore(s, computeScores(fullAnswers(), "female"))).toBe(NEUTRAL_MATCH_SCORE);
+  });
+
+  it("결 검사까지 하면 detailed: true", () => {
+    expect(computeScores(fullAnswers(), "male").detailed).toBe(true);
   });
 
   it("위생 총점과 꾸밈 수준을 계산한다", () => {

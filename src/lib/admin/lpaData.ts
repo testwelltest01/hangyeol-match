@@ -37,6 +37,8 @@ export async function loadLpaRows(admin: SupabaseClient, set: LpaSet, love: Love
   ]);
   const rows: LpaRow[] = [];
   for (const s of scores) {
+    // 결 검사(선택)를 안 한 회원의 점수는 중립값으로 채워져 있다. 분석에 섞으면 안 된다
+    if (!s.scores.detailed) continue;
     let x: number[];
     try {
       x = set.get(s.scores);

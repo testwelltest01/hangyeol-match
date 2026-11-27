@@ -203,6 +203,7 @@ async function PersonGate({ params }: { params: PageProps<"/people/[id]">["param
         </section>
       )}
 
+      {domains.length > 0 && (
       <section className="mt-4 rounded-[22px] bg-surface px-5 py-5 ring-1 ring-line/80">
         <h2 className="text-sm font-semibold text-muted">나와 비슷한 정도</h2>
         <ul className="mt-3 space-y-2.5">
@@ -217,6 +218,7 @@ async function PersonGate({ params }: { params: PageProps<"/people/[id]">["param
           ))}
         </ul>
       </section>
+      )}
 
       <section className="mt-10 border-t border-line pt-8">
         {stage === "new" && <ReactButtons targetId={id} />}

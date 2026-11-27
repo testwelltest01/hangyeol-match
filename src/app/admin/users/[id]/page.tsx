@@ -599,6 +599,7 @@ async function MemberGate({ params }: { params: PageProps<"/admin/users/[id]">["
             <ReportParts
               viewer="admin"
               nickname={setup.nickname}
+              detailed={scores.detailed}
               report={buildReport(scores)}
               friendBigFive={friends.count >= MIN_FRIEND_RATINGS_TO_SHOW ? friends.bigFive : null}
               friendCount={friends.count}

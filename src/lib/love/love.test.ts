@@ -67,6 +67,7 @@ describe("채점", () => {
 
 const MAIN: Scores = {
   version: "t",
+  detailed: true,
   values: {
     items: Object.fromEntries(Array.from({ length: 24 }, (_, i) => [`V${String(i + 1).padStart(2, "0")}`, (i % 6) + 1])),
     importance: { marriage: 4, contact: 3, money: 2, leisure: 1, conflict: 3, chores: 2, tidiness: 1, routine: 1 },

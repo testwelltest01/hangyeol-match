@@ -172,22 +172,26 @@ export async function buildWorkbook(d: ExportData): Promise<Buffer> {
     "검사 점수",
     [
       "사용자ID", "닉네임", "성별", "출생연도", "검사 버전", "검사 완료",
+      "결 검사",
+      "결혼 의사", "자녀 계획", "흡연", "음주",
       ...valueIds,
       ...DOMAINS.map((x) => `중요도_${x.label}`),
-      "결혼 의사", "자녀 계획", "흡연", "음주",
       ...TRAITS.map((t) => t.label),
       "위생(0~18)", "꾸밈_본인(1~4)", "꾸밈_원함(1~4)", "꾸밈_중요도(1~4)",
     ],
     d.scores.map((s) => {
       const m = memberById.get(s.user_id);
       const sc = s.scores;
+      // 결 검사(선택)를 안 하면 가치관·성격·위생·꾸밈은 중립값으로 채워져 있으므로 빈 칸으로 둔다
+      const deep = <T,>(value: T): T | null => (sc.detailed ? value : null);
       return [
         s.user_id, m?.nickname, m?.gender ? GENDER[m.gender] : null, m?.birthYear, s.version, kst(s.computed_at),
-        ...valueIds.map((id) => sc.values.items[id]),
-        ...DOMAINS.map((x) => sc.values.importance[x.id]),
+        sc.detailed ? "했음" : "안 함",
         dealbreakerLabel("D1", sc.dealbreakers.marriage), dealbreakerLabel("D2", sc.dealbreakers.children), dealbreakerLabel("D3", sc.dealbreakers.smoking), dealbreakerLabel("D4", sc.dealbreakers.drinking),
-        ...TRAITS.map((t) => sc.bigFive[t.id]),
-        sc.hygiene, sc.grooming.self, sc.grooming.preferred, sc.grooming.importance,
+        ...valueIds.map((id) => deep(sc.values.items[id])),
+        ...DOMAINS.map((x) => deep(sc.values.importance[x.id])),
+        ...TRAITS.map((t) => deep(sc.bigFive[t.id])),
+        deep(sc.hygiene), deep(sc.grooming.self), deep(sc.grooming.preferred), deep(sc.grooming.importance),
       ];
     }),
     { 0: 38, 5: 17 },

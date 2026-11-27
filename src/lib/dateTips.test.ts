@@ -39,6 +39,7 @@ describe("첫 만남 팁", () => {
 const scores = (value: (i: number) => number): Scores =>
   ({
     version: "t",
+    detailed: true,
     values: {
       items: Object.fromEntries(VALUE_ITEMS.map((v, i) => [v.id, value(i)])),
       importance: { marriage: 3, contact: 3, money: 3, leisure: 3, conflict: 3, chores: 3, tidiness: 3, routine: 3 },

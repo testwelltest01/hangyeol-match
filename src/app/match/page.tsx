@@ -51,7 +51,7 @@ async function TodayGate() {
     return (
       <div className="space-y-5">
         <MatchNotices data={data} />
-        {/* 검사를 마치면 이 화면으로 온다. 결과는 '내 결' 탭에 있다고 알려준다 */}
+        {/* 조건 4가지를 답하면 이 화면으로 온다. 결 검사(선택)와 리포트는 '내 결' 탭에 있다고 알려준다 */}
         <Callout
           icon={<IconGrain size={22} />}
           action={
@@ -60,7 +60,7 @@ async function TodayGate() {
             </Link>
           }
         >
-          검사 결과가 나왔어요. &lsquo;내 결&rsquo; 탭에서 나의 연애 결을 볼 수 있어요.
+          &lsquo;내 결&rsquo; 탭에서 결 검사를 하면 내가 어떤 사람과 편한지 알려드려요. 소개는 아래를 채우면 시작돼요.
         </Callout>
         <NextStepCard steps={setupSteps(setup)} />
         <TourInvite title="준비를 마치면 이렇게 소개받아요" body="가상 인물과 추천부터 연락처 교환까지 미리 해보세요." />

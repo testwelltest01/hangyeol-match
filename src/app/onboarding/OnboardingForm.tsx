@@ -102,7 +102,7 @@ export function OnboardingForm({ years }: { years: number[] }) {
       )}
 
       <PrimaryButton type="submit" disabled={pending}>
-        {pending ? "저장하는 중" : "검사 시작하기"}
+        {pending ? "저장하는 중" : "다음"}
       </PrimaryButton>
     </form>
   );

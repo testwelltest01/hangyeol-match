@@ -46,10 +46,13 @@ async function ReportGate() {
   const friends = aggregateFriendRatings((ratings ?? []).map((r) => r.answers as Answers));
   const showFriends = friends.count >= MIN_FRIEND_RATINGS_TO_SHOW;
 
+  const scores = scoreRow!.scores as Scores;
+
   return (
     <ReportParts
       nickname={profile?.nickname ?? ""}
-      report={buildReport(scoreRow!.scores as Scores)}
+      detailed={scores.detailed}
+      report={buildReport(scores)}
       friendBigFive={showFriends ? friends.bigFive : null}
       friendCount={friends.count}
       minFriendCount={MIN_FRIEND_RATINGS_TO_SHOW}
