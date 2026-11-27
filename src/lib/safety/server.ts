@@ -1,6 +1,7 @@
 import "server-only";
 import type { SupabaseClient } from "@supabase/supabase-js";
 import { identityKey } from "@/lib/crypto";
+import { ciHashOf } from "@/lib/identity/server";
 import { fetchAll } from "@/lib/match/server";
 import { hashIdentity, type Identity, type IdentityKind } from "@/lib/safety/identity";
 import { banExpiry, REJOIN_REASON } from "@/lib/safety/rules";
@@ -12,8 +13,9 @@ type Admin = SupabaseClient;
 type Hashed = { kind: IdentityKind; hash: string };
 
 /**
- * 계정의 신원 해시. 지금은 로그인 이메일뿐이다.
- * 본인인증을 붙이면 인증 결과로 저장한 CI를 여기서 함께 읽어 kind 'ci'로 돌려준다(그 전까지는 extra로만 받는다).
+ * 계정의 신원 해시: 로그인 이메일과, 본인인증을 마쳤으면 그때 저장한 CI 해시.
+ * CI 원문은 어디에도 저장하지 않으므로 이미 해시된 값을 그대로 읽어 쓴다
+ * (인증을 막 마친 자리에서는 원문을 extra로 받아 여기서 해시한다).
  */
 async function identitiesOf(admin: Admin, userId: string, extra: Identity[] = [], knownEmail?: string | null): Promise<Hashed[]> {
   const ids: Identity[] = [...extra];
@@ -22,10 +24,12 @@ async function identitiesOf(admin: Admin, userId: string, extra: Identity[] = []
   if (email) ids.push({ kind: "email", value: email });
   const key = identityKey();
   const out: Hashed[] = [];
-  for (const id of ids) {
-    const hash = hashIdentity(key, id);
-    if (hash && !out.some((o) => o.kind === id.kind && o.hash === hash)) out.push({ kind: id.kind, hash });
-  }
+  const add = (kind: IdentityKind, hash: string | null) => {
+    if (hash && !out.some((o) => o.kind === kind && o.hash === hash)) out.push({ kind, hash });
+  };
+  for (const id of ids) add(id.kind, hashIdentity(key, id));
+  // 저장해 둔 CI 해시 (이메일을 바꿔도 막히는 건 이것 때문이다)
+  add("ci", await ciHashOf(admin, userId).catch(() => null));
   return out;
 }
 

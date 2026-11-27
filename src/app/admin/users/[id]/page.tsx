@@ -229,6 +229,10 @@ async function MemberGate({ params }: { params: PageProps<"/admin/users/[id]">["
               ["키", setup?.matchProfile ? `${setup.matchProfile.height}cm` : null],
               ["검사", scoreRow.data ? `${kstTime(scoreRow.data.computed_at)} (${scoreRow.data.version})` : null],
               [
+                "본인인증",
+                setup?.identityVerified ? "마침" : setup?.identityAvailable ? "안 함" : "준비 전",
+              ],
+              [
                 "연락처",
                 setup?.contact
                   ? "인스타그램 등록" + (setup.contact.instagramVerified ? " · 인스타 인증" : "")

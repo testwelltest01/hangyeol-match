@@ -10,15 +10,18 @@ const HTML_LIMITED_BOTS =
 const SUPABASE = process.env.NEXT_PUBLIC_SUPABASE_URL ?? "https://*.supabase.co";
 const isDev = process.env.NODE_ENV !== "production";
 
+// 휴대폰 본인인증은 포트원 브라우저 SDK를 내려받아 통신사·PASS 화면으로 넘긴다
+const PORTONE = "https://cdn.portone.io";
+
 const CSP = [
   "default-src 'self'",
   // Next.js가 페이지에 넣는 인라인 스크립트 때문에 'unsafe-inline'이 필요하다(미리 만든 정적 페이지라 nonce를 쓸 수 없음).
   // 개발 모드의 빠른 새로고침은 eval을 써서 개발 때만 허용한다.
-  `script-src 'self' 'unsafe-inline'${isDev ? " 'unsafe-eval'" : ""}`,
+  `script-src 'self' 'unsafe-inline' ${PORTONE}${isDev ? " 'unsafe-eval'" : ""}`,
   "style-src 'self' 'unsafe-inline' https://cdn.jsdelivr.net https://fonts.googleapis.com",
   "font-src 'self' data: https://cdn.jsdelivr.net https://fonts.gstatic.com",
   `img-src 'self' data: blob: ${SUPABASE}`,
-  `connect-src 'self' ${SUPABASE} ${SUPABASE.replace("https://", "wss://")}`,
+  `connect-src 'self' ${SUPABASE} ${SUPABASE.replace("https://", "wss://")} ${PORTONE} https://api.portone.io`,
   "frame-ancestors 'none'",
   "base-uri 'self'",
   "form-action 'self'",

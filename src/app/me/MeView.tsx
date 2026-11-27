@@ -25,6 +25,7 @@ const STEP_ICON: Record<SetupStep["id"], ReactNode> = {
   filters: <IconSliders size={20} />,
   photos: <IconCamera size={20} />,
   contact: <IconLink size={20} />,
+  identity: <IconLock size={20} />,
   illustration: <IconBrush size={20} />,
 };
 
@@ -34,7 +35,13 @@ function stepSub(s: SetupStep, setup: MySetup): string {
     if (s.id === "illustration") {
       return setup.illustration.drawing ? "AI가 그리고 있어요 (1~2분)" : "사진 2장과 자기소개로 AI가 그려요. 추천 카드에 보여요";
     }
-    return { profile: "지역·키·자기소개", filters: "나이·지역·키 같은 조건", photos: "얼굴·전신 2장", contact: "인스타그램 아이디" }[s.id];
+    return {
+      profile: "지역·키·자기소개",
+      filters: "나이·지역·키 같은 조건",
+      photos: "얼굴·전신 2장",
+      contact: "인스타그램 아이디",
+      identity: "휴대폰으로 나이·성별을 확인해요",
+    }[s.id];
   }
   switch (s.id) {
     case "profile":
@@ -45,6 +52,8 @@ function stepSub(s: SetupStep, setup: MySetup): string {
       return "얼굴·전신 2장을 올렸어요";
     case "contact":
       return setup.contact?.instagramVerified ? "인스타그램 등록 · 인스타 인증" : "인스타그램 등록";
+    case "identity":
+      return "휴대폰으로 확인했어요";
     case "illustration":
       return "추천 카드에 실제 사진 대신 보여요";
   }
