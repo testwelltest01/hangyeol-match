@@ -9,6 +9,9 @@ import type { SupabaseClient } from "@supabase/supabase-js";
 // 코드는 테이블이 있다고 믿고 돌기 때문에, 빠진 걸 화면에서 바로 보이게 한다.
 //
 // 새 마이그레이션을 더하면 여기에 확인할 자리를 한 줄 더한다.
+// **열 이름은 실제 스키마에서 확인하고 적을 것**: 틀리게 적으면 멀쩡한 마이그레이션이 빠졌다고
+// 뜬다(2026-11-27에 love_scene_images의 'scene'을 'situation'으로 적어 잘못된 경보가 떴다).
+// 잘못된 경보는 이 안내를 믿지 못하게 만들어서, 빠뜨리는 것만큼 나쁘다.
 
 type Probe = { file: string; what: string; table: string; column: string };
 
@@ -16,7 +19,7 @@ const PROBES: Probe[] = [
   { file: "0002_love_report.sql", what: "연애 상황 보고서", table: "love_reports", column: "report" },
   { file: "0003_love_retest.sql", what: "다시 검사", table: "love_reports", column: "answers" },
   { file: "0004_love_guest.sql", what: "가입 전 비회원 검사", table: "love_reports", column: "guest_hash" },
-  { file: "0005_love_scenes.sql", what: "장면 사진", table: "love_scene_images", column: "situation" },
+  { file: "0005_love_scenes.sql", what: "장면 사진", table: "love_scene_images", column: "scene" },
   { file: "0006_love_share.sql", what: "보고서 공유 링크", table: "love_shares", column: "token" },
   { file: "0007_api_usage.sql", what: "API 사용량 기록", table: "api_usage", column: "purpose" },
   { file: "0008_instagram_verify.sql", what: "인스타 인증", table: "instagram_verifications", column: "ig_user_id" },
