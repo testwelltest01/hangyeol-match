@@ -10,8 +10,8 @@ const REASONS = [
   },
   {
     Icon: IconLock,
-    title: "사진은 서로 마음이 있을 때만",
-    body: "둘 다 관심을 보내야 사진이 공개돼요. 외모로 넘겨보는 앱이 아니에요.",
+    title: "하루에 한 사람만",
+    body: "수십 명을 넘겨보며 고르는 앱이 아니에요. 하루 한 분을 찬찬히 보고 답하면 돼요.",
   },
   {
     Icon: IconFriends,
@@ -23,7 +23,7 @@ const REASONS = [
 const STEPS = [
   { title: "이메일로 가입", note: "1분", body: "메일로 받은 코드를 넣고 비밀번호를 만들어요." },
   { title: "가치관 검사", note: "11분", body: "끝나면 나의 연애 결 리포트를 바로 받아요." },
-  { title: "매일 저녁 8시, 한 사람 소개", note: "무료", body: "내 정보·사진·연락처를 채우면 AI가 그림 프로필을 그려주고 소개가 시작돼요." },
+  { title: "매일 저녁 8시, 한 사람 소개", note: "무료", body: "내 정보·사진·연락처를 채우면 소개가 시작돼요." },
 ];
 
 export function FriendDone({ name }: { name: string }) {

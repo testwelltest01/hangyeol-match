@@ -278,7 +278,7 @@ export function TourClient({ initialGender, nickname, journey, cta }: Props) {
         <article className={`mt-8 ${rise}`}>
           <div className="flex items-center gap-2.5 rounded-2xl bg-rose/10 px-4 py-3.5 text-rose">
             <Heart />
-            <p className="font-semibold">서로 관심을 보냈어요! 사진이 공개됐어요.</p>
+            <p className="font-semibold">서로 관심을 보냈어요!</p>
           </div>
 
           <h2 className="mt-7 font-serif text-[1.9rem] font-bold leading-tight">

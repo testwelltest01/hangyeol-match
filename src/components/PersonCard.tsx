@@ -25,7 +25,7 @@ export function TalkingPoint({ text }: { text: string }) {
 
 /**
  * 추천 카드. 한결은 사진보다 결을 먼저 보여준다: 이름 → 왜 추천했는지 → 어디서 다를 수 있는지 → 성향 → 자기소개.
- * 그림 프로필은 이름 옆 작은 그림(누르면 크게)으로 둔다. 실제 사진은 서로 관심을 보낸 뒤에만
+ * 얼굴 사진은 이름 옆 작은 사진(누르면 크게)으로 둔다. 사진이 없으면 그림 프로필로 대신한다
  */
 export function PersonCardView({
   card,
@@ -43,12 +43,17 @@ export function PersonCardView({
     <article className="overflow-hidden rounded-[22px] bg-surface ring-1 ring-line/80">
       <div className="px-5 pb-5 pt-5">
         <div className="flex items-center gap-3.5">
-          {card.illustrationUrl ? (
+          {/* 2026-11-27: 추천 시점부터 실제 얼굴 사진을 보여준다. 그림 프로필은 사진이 없을 때만 */}
+          {card.faceUrl || card.illustrationUrl ? (
             <div className="h-[76px] w-[76px] shrink-0 overflow-hidden rounded-2xl bg-mist">
-              <ZoomImage src={card.illustrationUrl} alt={`${card.nickname}님의 그림 프로필`} className="h-full w-full object-cover object-top" />
+              <ZoomImage
+                src={card.faceUrl ?? card.illustrationUrl!}
+                alt={card.faceUrl ? `${card.nickname}님의 사진` : `${card.nickname}님의 그림 프로필`}
+                className="h-full w-full object-cover object-top"
+              />
             </div>
           ) : (
-            <Avatar name={card.nickname} size={48} src={card.faceUrl} />
+            <Avatar name={card.nickname} size={48} />
           )}
           <div className="min-w-0 flex-1">
             <div className="flex flex-wrap items-center gap-x-2 gap-y-1">

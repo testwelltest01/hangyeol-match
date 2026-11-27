@@ -5,7 +5,7 @@ import { matchDay } from "@/lib/day";
 import { shownIllustrationUrls } from "@/lib/illustration/server";
 import { igVerifiedSet } from "@/lib/instagram/server";
 import { profileChips, recommendationReason, talkingPoint } from "@/lib/match/explain";
-import { photosVisible, responseDaysLeft } from "@/lib/match/rules";
+import { responseDaysLeft } from "@/lib/match/rules";
 import { pairStage, type Pair, type PairStage } from "@/lib/match/server";
 import type { Scores } from "@/lib/scoring";
 
@@ -108,10 +108,10 @@ export async function loadDashboard(admin: SupabaseClient, me: string, myScores:
       ])
     : [{ data: [] }, { data: [] }, { data: [] }];
 
-  // 그림 프로필은 모두(고른 그림, 없으면 최근 그림), 얼굴은 사진이 공개된 단계(서로 관심 이후)인 사람만
+  // 얼굴 사진은 추천 시점부터 모두 공개(2026-11-27). 그림 프로필은 아직 사진이 없는 사람의 대체 그림으로만 남는다
   const [illustrations, faces, igVerified] = await Promise.all([
     shownIllustrationUrls(admin, visible),
-    revealedFaceUrls(admin, visible.filter((id) => photosVisible(stages.get(id)!))),
+    revealedFaceUrls(admin, visible),
     igVerifiedSet(admin, visible),
   ]);
   const profileById = new Map((profiles.data ?? []).map((p) => [p.id, p]));

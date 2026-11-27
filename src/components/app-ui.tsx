@@ -98,7 +98,7 @@ const AVATAR_TINTS = ["bg-mist", "bg-indigo/10", "bg-moss/15", "bg-rose/10", "bg
 
 /**
  * 사람을 가리키는 작은 동그라미. src(얼굴 사진·그림 프로필, 서명 주소)가 있으면 그 사진, 없으면 이름 첫 글자.
- * 다른 사람의 얼굴은 사진이 공개된 단계(photosVisible)에서만 넘긴다
+ * 다른 사람의 얼굴은 추천 시점부터 넘긴다 (차단·숨김만 거르는 photosVisible)
  */
 export function Avatar({ name, size = 44, src }: { name: string; size?: number; src?: string | null }) {
   if (src) {
@@ -134,9 +134,9 @@ export type JourneyStep = { id: string; label: string; href: string; done: boole
 const NEXT: Record<string, { cta: string; hint: string }> = {
   profile: { cta: "내 정보 채우기", hint: "지역, 키, 자기소개를 적어요. 추천 카드에 이 정보가 보여요." },
   filters: { cta: "원하는 조건 정하기", hint: "나이·지역처럼 꼭 맞았으면 하는 조건을 골라요." },
-  photos: { cta: "사진 올리기", hint: "얼굴·전신 2장. 서로 관심을 보낸 사람에게만 보여요." },
+  photos: { cta: "사진 올리기", hint: "얼굴·전신 2장. 소개받은 분에게만 보여요." },
   contact: { cta: "연락처 등록하기", hint: "둘 다 '연락처 전달'을 누르기 전에는 상대에게 보이지 않아요." },
-  illustration: { cta: "그림 프로필 보기", hint: "사진 2장이 갖춰지면 AI가 알아서 그려요(1~2분). 추천 카드에는 실제 사진 대신 이 그림이 보여요." },
+  illustration: { cta: "그림 프로필 보기", hint: "원하면 AI가 사진으로 그림을 그려줘요(1~2분). 소개에는 실제 사진이 쓰여요." },
 };
 
 /** showList=false: 같은 화면에 단계 목록이 따로 있을 때(내 정보) 카드에서는 다음 할 일만 보여준다 */

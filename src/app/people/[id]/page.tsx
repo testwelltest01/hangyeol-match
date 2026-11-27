@@ -121,7 +121,7 @@ async function PersonGate({ params }: { params: PageProps<"/people/[id]">["param
   return (
     <article>
       <div className="flex items-center gap-4">
-        {!showPhotos && !illustrationUrl && <Avatar name={name} size={56} />}
+        {photos.length === 0 && !illustrationUrl && <Avatar name={name} size={56} />}
         <div className="min-w-0 flex-1">
           <div className="flex flex-wrap items-center gap-x-2.5 gap-y-1">
             <h1 className="font-serif text-[1.8rem] font-bold leading-tight">{name}</h1>
@@ -137,19 +137,7 @@ async function PersonGate({ params }: { params: PageProps<"/people/[id]">["param
         {talk && <p className="mt-2 text-[14.5px] text-ink-soft">{talk}</p>}
       </div>
 
-      {!showPhotos && illustrationUrl && (
-        <section className="mt-8">
-          <h2 className="sr-only">그림 프로필</h2>
-          <div className="mx-auto aspect-[2/3] max-w-xs overflow-hidden rounded-2xl bg-mist">
-            <ZoomImage src={illustrationUrl} alt={`${name}님의 그림 프로필`} />
-          </div>
-          <p className="mt-2 text-center text-sm text-muted">
-            AI가 실제 사진과 자기소개로 그린 그림이에요. 실제 사진은 서로 관심을 보내면 공개돼요.
-          </p>
-        </section>
-      )}
-
-      {showPhotos && (
+      {photos.length > 0 ? (
         <section className="mt-8">
           <h2 className="sr-only">사진</h2>
           <div className="grid grid-cols-2 gap-3">
@@ -159,8 +147,17 @@ async function PersonGate({ params }: { params: PageProps<"/people/[id]">["param
               </div>
             ))}
           </div>
-          <p className="mt-2 text-sm text-muted">사진은 서로 관심을 보낸 사람에게만 보여요. 저장하거나 다른 곳에 올리지 말아주세요.</p>
+          <p className="mt-2 text-sm text-muted">소개받은 분에게만 보이는 사진이에요. 저장하거나 다른 곳에 올리지 말아주세요.</p>
         </section>
+      ) : (
+        illustrationUrl && (
+          <section className="mt-8">
+            <h2 className="sr-only">그림 프로필</h2>
+            <div className="mx-auto aspect-[2/3] max-w-xs overflow-hidden rounded-2xl bg-mist">
+              <ZoomImage src={illustrationUrl} alt={`${name}님의 그림 프로필`} />
+            </div>
+          </section>
+        )
       )}
 
       <section className="mt-6 rounded-[22px] bg-surface px-5 py-5 ring-1 ring-line/80">

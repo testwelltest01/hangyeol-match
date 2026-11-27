@@ -15,7 +15,6 @@ import {
   type Filters,
   type MatchPerson,
 } from "@/lib/match/filters";
-import { startAutoIllustration } from "@/lib/illustration/server";
 import { syncIgVerification } from "@/lib/instagram/server";
 import { loadMySetup, nextSetupPath } from "@/lib/match/me";
 import { countMutualMatches, loadPool } from "@/lib/match/server";
@@ -76,8 +75,6 @@ export async function saveMatchProfile(_prev: FormState, formData: FormData): Pr
   });
   if (error) return { error: "저장하지 못했어요. 다시 시도해주세요." };
 
-  // 사진을 먼저 올렸다면 이때 조건이 갖춰진다: 그림 프로필 자동 만들기
-  await startAutoIllustration(userId);
   if (isNew) redirect("/me/filters?first=1");
   return { error: null, saved: true };
 }
@@ -261,8 +258,6 @@ export async function uploadPhoto(formData: FormData): Promise<UploadResult> {
     return { ok: false, error: "사진을 저장하지 못했어요. 다시 시도해주세요." };
   }
   await logAttempt("registered");
-  // 사진 2장이 갖춰지면 그림 프로필을 자동으로 그린다 (아직 다 그린 그림이 없을 때. 사진을 바꿔도 이미 있는 그림은 그대로)
-  if (setup.photos[slot === "face" ? "body" : "face"]) await startAutoIllustration(userId);
   return { ok: true, feedback: result.userView };
 }
 

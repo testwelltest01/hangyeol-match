@@ -2,15 +2,15 @@ import { describe, expect, it } from "vitest";
 import { couponBalance, daysLeftLabel, photosVisible, refreshTargets, responseDaysLeft, unansweredInterests } from "./rules";
 
 describe("photosVisible", () => {
-  it("서로 관심을 보낸 뒤부터만 얼굴 사진을 보여준다", () => {
+  it("추천을 받은 순간부터 얼굴 사진을 보여준다", () => {
+    expect(photosVisible("new")).toBe(true);
+    expect(photosVisible("waiting_interest")).toBe(true);
     expect(photosVisible("photos")).toBe(true);
     expect(photosVisible("waiting_accept")).toBe(true);
     expect(photosVisible("connected")).toBe(true);
   });
 
-  it("추천만 받았거나 한쪽만 관심을 보냈으면 보여주지 않는다", () => {
-    expect(photosVisible("new")).toBe(false);
-    expect(photosVisible("waiting_interest")).toBe(false);
+  it("차단·숨김은 보여주지 않는다", () => {
     expect(photosVisible("hidden")).toBe(false);
   });
 });

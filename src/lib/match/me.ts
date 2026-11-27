@@ -93,18 +93,21 @@ export type SetupStep = { id: "profile" | "filters" | "photos" | "contact" | "il
  * 매칭 준비 단계. 친구 평가는 조건이 아니다(평가를 받으면 새로고침 쿠폰).
  * 그림 프로필은 사진 2장이 갖춰지면 알아서 그려지므로(1~2분) 연락처를 채우는 동안 끝나게 맨 뒤에 둔다
  */
+/** 2026-11-27: 그림 프로필을 필수 단계에서 뺐다 (사진을 추천 시점부터 보여주므로 대체 그림이 필요 없다) */
 export function setupSteps(s: MySetup): SetupStep[] {
-  const drawing = s.illustration.drawing && !s.illustration.done;
   return [
     { id: "profile", label: "내 정보와 자기소개", href: "/me/profile", done: Boolean(s.matchProfile) },
     { id: "filters", label: "원하는 상대 조건", href: "/me/filters", done: Boolean(s.matchProfile) },
     { id: "photos", label: "사진 2장", href: "/me/photos", done: Boolean(s.photos.face && s.photos.body) },
     { id: "contact", label: "연락처 (인스타그램 또는 카카오톡)", href: "/me/contact", done: Boolean(s.contact) },
-    { id: "illustration", label: drawing ? "그림 프로필 (그리는 중)" : "그림 프로필", href: "/me/illustration", done: s.illustration.done },
   ];
 }
 
-/** 그림 프로필이 아직 없어서 자동으로 그려볼 만한지 (조건은 startAutoIllustration이 다시 확인한다) */
+/**
+ * 그림 프로필이 아직 없어서 그려볼 만한지 (조건은 startAutoIllustration이 다시 확인한다).
+ * 2026-11-27부터 사진·내 정보 저장이나 오늘·내 정보 화면에서는 자동으로 그리지 않는다.
+ * 그림 프로필이 선택이 되어, 회원이 `/me/illustration`을 직접 열었을 때만 그린다
+ */
 export const needsIllustration = (s: MySetup) => !s.illustration.done && !s.illustration.drawing && !s.suspended;
 
 export const isReady = (s: MySetup) => setupSteps(s).every((step) => step.done);
