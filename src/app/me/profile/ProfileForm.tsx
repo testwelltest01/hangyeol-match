@@ -9,13 +9,25 @@ import { saveMatchProfile, type FormState } from "../actions";
 
 const HEIGHTS = Array.from({ length: MAX_HEIGHT - MIN_HEIGHT - 39 }, (_, i) => MIN_HEIGHT + 10 + i); // 140~200
 
-export function ProfileForm({ initial }: { initial: { region: string; height: number; intro: string; religion: Religion } | null }) {
+export function ProfileForm({
+  nickname,
+  initial,
+}: {
+  nickname: string;
+  initial: { region: string; height: number; intro: string; religion: Religion } | null;
+}) {
   const [state, action, pending] = useActionState<FormState, FormData>(saveMatchProfile, { error: null });
   const [intro, setIntro] = useState(initial?.intro ?? "");
   const [religion, setReligion] = useState<string>(initial?.religion ?? "");
 
   return (
     <form action={action} className="mt-8 space-y-8">
+      <label className="block">
+        <span className="text-sm font-semibold">닉네임</span>
+        <input name="nickname" required maxLength={12} defaultValue={nickname} placeholder="1~12자" className={fieldClass} />
+        <span className="mt-2 block text-sm text-muted">추천 카드와 대화방에 이 이름으로 보여요. 언제든 바꿀 수 있어요.</span>
+      </label>
+
       <div>
         <span className="text-sm font-semibold">사는 지역</span>
         <RegionSelect name="region" defaultValue={initial?.region} />

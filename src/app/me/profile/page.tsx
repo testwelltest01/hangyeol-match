@@ -13,7 +13,7 @@ export default function ProfilePage() {
     <Shell back={{ href: "/me", label: "내 정보" }}>
       <PageTitle
         title="내 정보와 자기소개"
-        lead="추천 카드에는 사진 없이 이 정보와 검사 결과만 보여요. 사진은 서로 관심을 보낸 뒤에 공개돼요."
+        lead="추천 카드에 보이는 정보예요. 언제든 고칠 수 있어요."
       />
       <Suspense fallback={<Loading />}>
         <ProfileGate />
@@ -29,7 +29,5 @@ async function ProfileGate() {
   const setup = await loadMySetup(userId!);
   if (!setup) redirect("/start");
 
-  return (
-    <ProfileForm initial={setup.matchProfile ? { ...setup.matchProfile } : null} />
-  );
+  return <ProfileForm nickname={setup.nickname} initial={setup.matchProfile ? { ...setup.matchProfile } : null} />;
 }

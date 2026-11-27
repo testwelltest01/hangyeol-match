@@ -44,11 +44,13 @@ export async function saveMatchProfile(_prev: FormState, formData: FormData): Pr
   const setup = await loadMySetup(userId);
   if (!setup) redirect("/start");
 
+  const nickname = String(formData.get("nickname") ?? "").trim();
   const region = String(formData.get("region") ?? "");
   const height = Number(formData.get("height"));
   const intro = String(formData.get("intro") ?? "").trim();
   const religion = String(formData.get("religion") ?? "");
 
+  if (nickname.length < 1 || nickname.length > 12) return { error: "닉네임은 1~12자로 정해주세요." };
   if (!isRegionKey(region)) return { error: "사는 지역을 골라주세요." };
   if (!Number.isInteger(height) || height < MIN_HEIGHT || height > MAX_HEIGHT) return { error: "키를 확인해주세요." };
   if (intro.length < 10) return { error: "자기소개를 10자 이상 써주세요." };
@@ -60,6 +62,15 @@ export async function saveMatchProfile(_prev: FormState, formData: FormData): Pr
   if (!setup.consents.religion) return { error: "종교 정보 동의 기록이 없어요. 운영자에게 알려주세요." };
 
   const admin = createAdminClient();
+
+  // 닉네임은 여기서도 바꿀 수 있다 (2026-11-27 사용자 결정. 처음 정보 입력에서만 정할 수 있었다)
+  if (nickname !== setup.nickname) {
+    const { error: nickError } = await admin
+      .from("profiles")
+      .update({ nickname, updated_at: new Date().toISOString() })
+      .eq("id", userId);
+    if (nickError) return { error: "닉네임을 저장하지 못했어요. 다시 시도해주세요." };
+  }
 
   const isNew = !setup.matchProfile;
   const filters: Filters = setup.matchProfile?.filters ?? defaultFilters({ birthYear: setup.birthYear, region }, kstYear());

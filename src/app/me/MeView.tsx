@@ -1,40 +1,65 @@
-import type { ReactNode } from "react";
 import { DeleteAccount } from "@/app/report/DeleteAccount";
 import { Avatar, ListGroup, ListRow, NextStepCard, StatusChip } from "@/components/app-ui";
 import {
+  IconCamera,
   IconDoc,
   IconGrain,
   IconIdCard,
+  IconLink,
   IconLock,
   IconSliders,
 } from "@/components/icons";
 import { personLine } from "@/components/PersonCard";
 import { Notice } from "@/components/ui";
-import { isReady, setupSteps, type MySetup, type SetupStep } from "@/lib/match/me";
+import { isReady, setupSteps, type MySetup } from "@/lib/match/me";
 import { suspendedNotice } from "@/lib/match/safety";
 import { AppSettings } from "./AppSettings";
 import { ScrollToHash } from "@/components/ScrollToHash";
 import { PauseToggle } from "./PauseToggle";
 import { SignOutButton } from "./SignOutButton";
 
-const STEP_ICON: Record<SetupStep["id"], ReactNode> = {
-  profile: <IconIdCard size={20} />,
-  filters: <IconSliders size={20} />,
-};
-
-/** 완료한 단계의 둘째 줄: 지금 채워진 내용을 짧게 */
-function stepSub(s: SetupStep, setup: MySetup): string {
-  if (!s.done) {
-    // 내 정보는 자기소개와 사진 두 화면이 한 단계다. 어디까지 했는지 알려준다
-    if (s.id === "profile") return setup.matchProfile ? "사진 2장만 올리면 끝나요" : "지역·키·자기소개와 사진 2장";
-    return "나이·지역·키 같은 조건";
-  }
-  if (s.id === "profile") {
-    return setup.matchProfile
-      ? personLine({ birthYear: setup.birthYear, region: setup.matchProfile.region, height: setup.matchProfile.height })
-      : "";
-  }
-  return "꼭·되도록 조건을 정했어요";
+/**
+ * 고칠 수 있는 화면 목록. 매칭 준비 단계(`setupSteps`, 두 줄)와 일부러 나눈다:
+ * 준비 단계는 '시작하려면 뭐가 남았나'를 짧게 보여주고, 이 목록은 '어디서 고치나'를 다 보여준다.
+ * (준비 단계만 쓰면 '내 정보'가 사진 화면을 가리켜 닉네임·자기소개를 고치러 갈 길이 없어진다)
+ */
+function editRows(setup: MySetup) {
+  const mp = setup.matchProfile;
+  return [
+    {
+      href: "/me/profile",
+      icon: <IconIdCard size={20} />,
+      label: "내 정보와 자기소개",
+      sub: mp ? `${setup.nickname} · ${personLine({ birthYear: setup.birthYear, region: mp.region, height: mp.height })}` : "닉네임·지역·키·자기소개",
+      done: Boolean(mp),
+    },
+    {
+      href: "/me/photos",
+      icon: <IconCamera size={20} />,
+      label: "사진 2장",
+      sub: setup.photos.face && setup.photos.body ? "얼굴·전신 2장을 올렸어요" : "얼굴·전신 2장",
+      done: Boolean(setup.photos.face && setup.photos.body),
+    },
+    {
+      href: "/me/filters",
+      icon: <IconSliders size={20} />,
+      label: "원하는 상대 조건",
+      sub: mp ? "꼭·되도록 조건을 정했어요" : "나이·지역·키 같은 조건",
+      done: Boolean(mp),
+    },
+    {
+      href: "/me/contact",
+      icon: <IconLink size={20} />,
+      label: "인스타그램 아이디",
+      // 연락처는 준비 단계가 아니다. '연락처 전달'을 누를 때 받지만 미리 넣어둘 수도 있다
+      sub: setup.contact?.instagram
+        ? setup.contact.instagramVerified
+          ? "등록 · 인스타 인증"
+          : "등록 (인증 전)"
+        : "연락처를 주고받을 때 받아요. 미리 넣어둘 수도 있어요",
+      done: Boolean(setup.contact?.instagram),
+    },
+  ];
 }
 
 /** 내 정보 화면: 나, 매칭 준비, 매칭 정보 목록, 앱·알림, 매칭 쉬기, 계정 */
@@ -69,14 +94,14 @@ export function MeView({ setup, faceUrl }: { setup: MySetup; faceUrl: string | n
       {!ready && <NextStepCard steps={steps} showList={false} />}
 
       <ListGroup title="매칭 정보" note={ready ? "언제든 고칠 수 있어요. 바꾼 내용은 다음 추천부터 반영돼요." : undefined}>
-        {steps.map((s) => (
+        {editRows(setup).map((r) => (
           <ListRow
-            key={s.id}
-            href={s.href}
-            icon={STEP_ICON[s.id]}
-            label={s.label}
-            sub={stepSub(s, setup)}
-            right={s.done ? undefined : <StatusChip tone="turn">채우기</StatusChip>}
+            key={r.href}
+            href={r.href}
+            icon={r.icon}
+            label={r.label}
+            sub={r.sub}
+            right={r.done ? undefined : <StatusChip tone="turn">채우기</StatusChip>}
           />
         ))}
       </ListGroup>

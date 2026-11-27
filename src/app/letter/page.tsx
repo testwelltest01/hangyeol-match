@@ -3,7 +3,6 @@ import type { ReactNode } from "react";
 import { CopyText } from "@/components/CopyText";
 import { GrainMark } from "@/components/GrainMark";
 import { Shell } from "@/components/Shell";
-import { ZoomImage } from "@/components/ZoomImage";
 
 export const metadata: Metadata = {
   title: "만든 사람의 편지 | 한결",
@@ -60,15 +59,9 @@ export default function LetterPage() {
           만나길 바라며
         </h1>
 
-        {/* 인사와 만든 사람 그림. 휴대폰: 그림 | 첫 인사, 다음 문단은 전체 폭. 넓은 화면: 두 문단 | 그림 (남는 높이는 셋째 줄이 받는다) */}
-        <div className="mt-8 grid grid-cols-[6rem_1fr] items-center gap-x-4 gap-y-4 sm:grid-cols-[1fr_9rem] sm:grid-rows-[auto_auto_1fr] sm:items-start sm:gap-x-8">
-          <figure className="sm:col-start-2 sm:row-span-3 sm:row-start-1">
-            <div className="aspect-[2/3] overflow-hidden rounded-xl border border-line bg-mist">
-              <ZoomImage src="/letter/choi-hyunseok.webp" alt="한결을 만든 최현석" />
-            </div>
-          </figure>
-          <p className="sm:col-start-1 sm:row-start-1">안녕하세요. 한결을 만든 최현석입니다.</p>
-          <p className="col-span-2 sm:col-span-1 sm:col-start-1 sm:row-start-2">
+        <div className="mt-8 space-y-4">
+          <p>안녕하세요. 한결을 만든 최현석입니다.</p>
+          <p>
             이 편지를 열어주셔서 감사합니다. 한결이 어떻게 시작되었는지, 그리고 앞으로 어떻게 바뀔지 솔직하게
             적어보겠습니다.
           </p>
