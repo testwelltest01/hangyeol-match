@@ -3,7 +3,7 @@ import type { SupabaseClient, User } from "@supabase/supabase-js";
 import { isAdminEmail } from "@/lib/admin/auth";
 import { reactionStats, userStage, type ReactionRow, type UserStage } from "@/lib/admin/stats";
 import type { Gender } from "@/lib/match/filters";
-import { fetchAll, illustratedUsers } from "@/lib/match/server";
+import { fetchAll } from "@/lib/match/server";
 
 type Admin = SupabaseClient;
 
@@ -27,7 +27,6 @@ export type MemberRow = {
   paused: boolean;
   photoCount: number;
   hasContact: boolean;
-  hasIllustration: boolean;
   suspended: boolean;
   suspendReason: string | null;
   friendCount: number;
@@ -52,7 +51,7 @@ export async function listAuthUsers(admin: Admin): Promise<User[]> {
 }
 
 export async function loadMembers(admin: Admin): Promise<{ members: MemberRow[]; reactions: ReactionRow[] }> {
-  const [users, profiles, scores, matchProfiles, photos, contacts, flags, friends, reactions, illustrated] = await Promise.all([
+  const [users, profiles, scores, matchProfiles, photos, contacts, flags, friends, reactions] = await Promise.all([
     listAuthUsers(admin),
     fetchAll<{ id: string; nickname: string; gender: Gender; birth_year: number }>((a, b) =>
       admin.from("profiles").select("id, nickname, gender, birth_year").range(a, b),
@@ -73,7 +72,6 @@ export async function loadMembers(admin: Admin): Promise<{ members: MemberRow[];
       // *: 0009의 no_response(응답 없음)까지. SQL을 실행하기 전에도 오류 없이 읽힌다
       admin.from("reactions").select("*").order("from_user").order("to_user").range(a, b),
     ),
-    illustratedUsers(admin),
   ]);
 
   const profileById = new Map(profiles.map((p) => [p.id, p]));
@@ -103,7 +101,6 @@ export async function loadMembers(admin: Admin): Promise<{ members: MemberRow[];
       hasMatchProfile: Boolean(mp),
       photoCount: photoCount.get(u.id) ?? 0,
       hasContact: contactIds.has(u.id),
-      hasIllustration: illustrated.has(u.id),
     };
     return {
       id: u.id,
@@ -124,7 +121,6 @@ export async function loadMembers(admin: Admin): Promise<{ members: MemberRow[];
       paused: mp?.paused ?? false,
       photoCount: facts.photoCount,
       hasContact: facts.hasContact,
-      hasIllustration: facts.hasIllustration,
       suspended: Boolean(flag?.suspended_at),
       suspendReason: flag?.suspended_at ? flag.reason : null,
       friendCount: facts.friendCount,

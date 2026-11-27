@@ -1,7 +1,6 @@
 import "server-only";
 import type { SupabaseClient } from "@supabase/supabase-js";
 import { after } from "next/server";
-import { imageModel } from "@/lib/illustration/generate";
 import { SITUATIONS, type SituationId } from "@/lib/love/prompt";
 import { SCENE_PROMPT_VERSION, scenePath, scenePrompt } from "@/lib/love/scenes";
 import { createAdminClient } from "@/lib/supabase/admin";
@@ -9,10 +8,13 @@ import { logApiUsage } from "@/lib/usage/server";
 import { parseImageUsage, type Usage } from "@/lib/usage/usage";
 
 // 연애 상황 보고서의 장면 사진 만들기·불러오기. 관리자 화면에서만 만든다(비용이 들어서 회원 화면에서는 만들지 않는다).
-// OpenAI Images Generations(그림 프로필과 같은 OPENAI_IMAGE_MODEL), 가로 1536x1024 webp → 공개 버킷 'scenes'
+// OpenAI Images Generations, 가로 1536x1024 webp → 공개 버킷 'scenes'
 
 type Admin = SupabaseClient;
 const BUCKET = "scenes";
+
+/** 바꾸려면 Vercel 환경 변수 OPENAI_IMAGE_MODEL */
+const imageModel = () => process.env.OPENAI_IMAGE_MODEL || "gpt-image-2.5-sunburst";
 
 export type SceneRow = {
   scene: SituationId;

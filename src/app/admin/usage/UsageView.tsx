@@ -12,7 +12,7 @@ const href = (metric: UsageMetric, days: number) => `/admin/usage?metric=${metri
 /** 용도별 색 (관리자 화면은 성별 테마를 떼서 indigo = 쪽빛) */
 const PURPOSE_COLOR: Record<Purpose, string> = {
   photo_feedback: "bg-indigo",
-  illustration: "bg-ochre",
+  illustration: "bg-ochre", // 2026-11-27에 없앤 기능. 지난 기록을 그리는 데 쓴다
   love_report: "bg-moss",
   scene_image: "bg-rose",
 };

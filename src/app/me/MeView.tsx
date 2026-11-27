@@ -2,7 +2,6 @@ import type { ReactNode } from "react";
 import { DeleteAccount } from "@/app/report/DeleteAccount";
 import { Avatar, ListGroup, ListRow, NextStepCard, StatusChip } from "@/components/app-ui";
 import {
-  IconBrush,
   IconCamera,
   IconDoc,
   IconGrain,
@@ -26,15 +25,11 @@ const STEP_ICON: Record<SetupStep["id"], ReactNode> = {
   photos: <IconCamera size={20} />,
   contact: <IconLink size={20} />,
   identity: <IconLock size={20} />,
-  illustration: <IconBrush size={20} />,
 };
 
 /** 완료한 단계의 둘째 줄: 지금 채워진 내용을 짧게 */
 function stepSub(s: SetupStep, setup: MySetup): string {
   if (!s.done) {
-    if (s.id === "illustration") {
-      return setup.illustration.drawing ? "AI가 그리고 있어요 (1~2분)" : "사진 2장과 자기소개로 AI가 그려요. 추천 카드에 보여요";
-    }
     return {
       profile: "지역·키·자기소개",
       filters: "나이·지역·키 같은 조건",
@@ -54,8 +49,6 @@ function stepSub(s: SetupStep, setup: MySetup): string {
       return setup.contact?.instagramVerified ? "인스타그램 등록 · 인스타 인증" : "인스타그램 등록";
     case "identity":
       return "휴대폰으로 확인했어요";
-    case "illustration":
-      return "추천 카드에 실제 사진 대신 보여요";
   }
 }
 
@@ -96,15 +89,9 @@ export function MeView({ setup, faceUrl }: { setup: MySetup; faceUrl: string | n
             key={s.id}
             href={s.href}
             icon={STEP_ICON[s.id]}
-            label={s.id === "illustration" ? "그림 프로필" : s.label}
+            label={s.label}
             sub={stepSub(s, setup)}
-            right={
-              s.done ? undefined : s.id === "illustration" && setup.illustration.drawing ? (
-                <StatusChip tone="wait">그리는 중</StatusChip>
-              ) : (
-                <StatusChip tone="turn">채우기</StatusChip>
-              )
-            }
+            right={s.done ? undefined : <StatusChip tone="turn">채우기</StatusChip>}
           />
         ))}
       </ListGroup>

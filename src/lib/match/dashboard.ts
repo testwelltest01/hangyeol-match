@@ -2,7 +2,6 @@ import "server-only";
 import type { SupabaseClient } from "@supabase/supabase-js";
 import { chatState, myChatRooms, unreadCounts } from "@/lib/chat/server";
 import { matchDay } from "@/lib/day";
-import { shownIllustrationUrls } from "@/lib/illustration/server";
 import { igVerifiedSet } from "@/lib/instagram/server";
 import { profileChips, recommendationReason, talkingPoint } from "@/lib/match/explain";
 import { responseDaysLeft } from "@/lib/match/rules";
@@ -22,8 +21,6 @@ export type PersonCard = {
   stage: PairStage;
   /** 상대가 먼저 관심을 보냄 */
   likedMe: boolean;
-  /** 상대의 그림 프로필: 고른 그림, 없으면 가장 최근 그림 (10분 서명 주소) */
-  illustrationUrl: string | null;
   /** 얼굴 사진 (10분 서명 주소). 사진이 공개된 단계(서로 관심 이후)에서만 채운다 */
   faceUrl: string | null;
   /** 한결 인스타 DM 코드로 인스타 계정을 확인한 사람 (아이디는 연락처 전달 뒤에만) */
@@ -105,9 +102,8 @@ export async function loadDashboard(admin: SupabaseClient, me: string, myScores:
       ])
     : [{ data: [] }, { data: [] }, { data: [] }];
 
-  // 얼굴 사진은 추천 시점부터 모두 공개(2026-11-27). 그림 프로필은 아직 사진이 없는 사람의 대체 그림으로만 남는다
-  const [illustrations, faces, igVerified] = await Promise.all([
-    shownIllustrationUrls(admin, visible),
+  // 얼굴 사진은 추천 시점부터 모두 공개 (2026-11-27)
+  const [faces, igVerified] = await Promise.all([
     revealedFaceUrls(admin, visible),
     igVerifiedSet(admin, visible),
   ]);
@@ -132,7 +128,6 @@ export async function loadDashboard(admin: SupabaseClient, me: string, myScores:
       talkingPoint: talkingPoint(myScores, s),
       stage: stages.get(id)!,
       likedMe: theirs.get(id)?.interest === true,
-      illustrationUrl: illustrations.get(id) ?? null,
       faceUrl: faces.get(id) ?? null,
       instagramVerified: igVerified.has(id),
     };

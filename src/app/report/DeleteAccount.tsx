@@ -65,7 +65,7 @@ export function DeleteAccount({ suspended = false }: { suspended?: boolean }) {
             </h2>
             <div id="delete-body" className="mt-2 space-y-2 text-[15px] leading-relaxed text-ink-soft">
               <p>
-                <strong className="font-semibold text-alert">탈퇴하면 복구할 수 없어요.</strong> 검사 결과, 친구 평가, 사진, 그림 프로필, 연락처,
+                <strong className="font-semibold text-alert">탈퇴하면 복구할 수 없어요.</strong> 검사 결과, 친구 평가, 사진, 연락처,
                 관심·대화 기록이 바로 지워져요.
               </p>
               {suspended ? (

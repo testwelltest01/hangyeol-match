@@ -28,6 +28,7 @@ const PROBES: Probe[] = [
   { file: "0011_photo_optional_feedback.sql", what: "사진 피드백 선택", table: "photos", column: "feedback" },
   { file: "0013_contact_instagram_only.sql", what: "연락처 인스타만", table: "contacts", column: "instagram" },
   { file: "0014_identity_verify.sql", what: "휴대폰 본인인증", table: "identity_verifications", column: "ci_hash" },
+  // 0015는 지우는 마이그레이션이라 '있는지'로는 확인할 수 없다. 여기서 확인하지 않는다
 ];
 
 export type MissingMigration = { file: string; what: string };

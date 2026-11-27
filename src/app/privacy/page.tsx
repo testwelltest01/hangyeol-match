@@ -35,11 +35,6 @@ const ROWS = [
     period: "탈퇴 시 파기. 교체한 이전 사진은 신고 확인을 위해 1년 보관 후 파기",
   },
   {
-    purpose: "그림 프로필 만들기와 추천 카드에 표시 (매칭에 필요)",
-    items: "AI가 만든 그림, 그림에 쓴 정보 요약(성별·나이대·키·자기소개·성향 요약)",
-    period: "지우거나 탈퇴 시 파기",
-  },
-  {
     purpose: "서로 수락한 두 사람의 대화",
     items: "대화 내용, 보낸 시각, 글자 수·순번 같은 대화 정보, 읽음 표시, 연락처 전달 요청 기록",
     period: "대화 내용은 마지막 대화 후 90일(확인 중인 신고가 있으면 처리가 끝날 때까지) 뒤 파기. 내용이 없는 대화 정보는 탈퇴 시 파기",
@@ -140,8 +135,8 @@ export default function PrivacyPage() {
       <H>3. 이용자 사이의 공개</H>
       <ul className="mt-3 list-disc space-y-1 pl-5 text-ink-soft">
         <li>
-          추천 카드: 닉네임, 출생연도, 시·군·구, 키, 자기소개, 검사 결과 요약과 추천 이유, 그림 프로필(여러 장이면 이용자가 고른 그림),
-          인스타그램 계정 확인을 마친 경우 &apos;인스타 인증&apos; 표시. 실제 사진과 연락처(인스타그램 아이디 포함)는 보이지 않습니다.
+          추천 카드: 닉네임, 출생연도, 시·군·구, 키, 자기소개, 얼굴 사진, 검사 결과 요약과 추천 이유, 인스타그램 계정 확인을 마친 경우
+          &apos;인스타 인증&apos; 표시. 연락처(인스타그램 아이디)는 보이지 않습니다.
         </li>
         <li>추가 검사(선택)를 하고 &quot;상대에게 보여주기&quot;를 켠 경우: 그 결과 요약과 두 사람의 공통점. 문항별 응답은 보이지 않습니다.</li>
         <li>서로 관심을 보낸 경우: 서로의 사진 2장.</li>
@@ -177,7 +172,7 @@ export default function PrivacyPage() {
         </li>
       </ul>
 
-      <H id="overseas">7. 국외 이전 (사진 AI 피드백, 그림 프로필, 연애 상황 보고서)</H>
+      <H id="overseas">7. 국외 이전 (사진 AI 피드백, 연애 상황 보고서)</H>
       <p className="mt-3 font-semibold text-ink">사진 AI 피드백</p>
       <ul className="mt-3 list-disc space-y-1 pl-5 text-ink-soft">
         <li>이전받는 자: OpenAI, L.L.C. (미국)</li>
@@ -197,24 +192,6 @@ export default function PrivacyPage() {
             OpenAI 안내
           </a>
           ).
-        </li>
-      </ul>
-      <p className="mt-5 font-semibold text-ink">그림 프로필</p>
-      <ul className="mt-2 list-disc space-y-1 pl-5 text-ink-soft">
-        <li>이전받는 자: OpenAI, L.L.C. (미국)</li>
-        <li>
-          이전 항목: 등록한 얼굴·전신 사진 2장, 성별, 나이대, 키, 자기소개, 검사 결과 중 성격·생활 성향·꾸밈 정도 요약, 더 알아보기 결과
-          요약 (닉네임, 이메일, 사는 곳, 종교, 연락처는 보내지 않음)
-        </li>
-        <li>목적: 추천 카드에 실제 사진 대신 보여줄 그림 프로필(AI 그림) 만들기</li>
-        <li>
-          일시와 방법: 사진 2장과 내 정보가 갖춰졌을 때 자동으로(실패하면 잠시 뒤 다시), 그 뒤에는 이용자가 &quot;새로 그리기&quot;를 누를
-          때마다 암호화된 통신(HTTPS)으로 전송
-        </li>
-        <li>보유기간: OpenAI 정책에 따라 남용 감시 목적으로 최대 30일 보관 후 삭제되며, AI 학습에 쓰이지 않음</li>
-        <li>
-          동의 시점과 거부 시 불이익: 가입 후 처음 정보를 입력할 때 동의를 받습니다. 그림
-          프로필이 있어야 추천을 주고받을 수 있어 동의하지 않으면 매칭을 이용할 수 없습니다.
         </li>
       </ul>
       <p className="mt-5 font-semibold text-ink">연애 상황 보고서 (선택)</p>

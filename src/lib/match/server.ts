@@ -31,18 +31,9 @@ export type PoolEntry = {
   gate: number;
 };
 
-/** 다 그린(지우지 않은) 그림 프로필이 있는 회원 */
-export async function illustratedUsers(admin: Admin): Promise<Set<string>> {
-  const rows = await fetchAll<{ user_id: string }>((a, b) =>
-    admin.from("illustrations").select("user_id").eq("status", "done").is("deleted_at", null).range(a, b),
-  );
-  return new Set(rows.map((r) => r.user_id));
-}
-
 /**
  * 지금 매칭에 참여할 수 있는 사람 전체.
  * 조건: 검사 완료, 매칭 정보 입력, 사진 2장, 연락처, 매칭 쉬는 중 아님, 이용 정지 아님.
- * (2026-11-27: 그림 프로필은 조건에서 뺐다. 사진을 추천 시점부터 보여주므로 그림이 필요 없다)
  * (친구 평가는 조건이 아니다: 새로고침 쿠폰). 준비 단계 `setupSteps`와 같은 기준
  */
 export async function loadPool(admin: Admin): Promise<Map<string, PoolEntry>> {

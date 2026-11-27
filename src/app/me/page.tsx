@@ -7,9 +7,6 @@ import { getProgress, PROGRESS_PATH } from "@/lib/progress";
 import { getUserId } from "@/lib/supabase/server";
 import { MeView } from "./MeView";
 
-// 그림 프로필이 없으면 이 화면을 열 때 응답 뒤 after()에서 그린다(1~2분)
-export const maxDuration = 300;
-
 export default function MePage() {
   return (
     <Shell tab="me">

@@ -85,7 +85,7 @@ export async function writeLoveReport(ctx: LoveContext, who: string): Promise<Ge
   if (!apiKey || !model) return { ok: false, error: "AI 설정이 아직 안 돼 있어요. 잠시 후 다시 시도해주세요." };
 
   const input = buildUserInput(ctx);
-  // 남용 감시용 식별자 (회원 id를 그대로 보내지 않고 해시로, 그림 프로필과 같은 방식)
+  // 남용 감시용 식별자 (회원 id를 그대로 보내지 않고 해시로)
   const safetyId = createHash("sha256").update(`hangyeol:${who}`).digest("hex");
   const parts = await Promise.all(RESPONSE_SCHEMAS.map((_, i) => writePart(apiKey, model, input, i, safetyId)));
   const failed = parts.find((p) => !p.ok);

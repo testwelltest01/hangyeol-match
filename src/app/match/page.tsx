@@ -12,7 +12,6 @@ import type { PersonCard } from "@/lib/match/dashboard";
 import { setupSteps } from "@/lib/match/me";
 import { loadMatch, MatchFrame, MatchNotices } from "./frame";
 
-export const maxDuration = 300;
 
 export default function MatchPage() {
   return (

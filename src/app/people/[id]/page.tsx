@@ -13,7 +13,6 @@ import { Shell } from "@/components/Shell";
 import { Notice } from "@/components/ui";
 import { getChatRoom, unreadCounts } from "@/lib/chat/server";
 import { decryptText } from "@/lib/crypto";
-import { shownIllustrationUrls } from "@/lib/illustration/server";
 import { needsIgVerify } from "@/lib/instagram/rules";
 import { igOfficial, igVerifiedSet } from "@/lib/instagram/server";
 import { loadExtraResults, sharedScores } from "@/lib/extra/server";
@@ -74,11 +73,7 @@ async function PersonGate({ params }: { params: PageProps<"/people/[id]">["param
     loadExtraResults(admin, id),
     loadExtraResults(admin, userId!),
   ]);
-  const [illustrationUrls, igVerified] = await Promise.all([
-    shownIllustrationUrls(admin, [id]),
-    igVerifiedSet(admin, [id, userId!]),
-  ]);
-  const illustrationUrl = illustrationUrls.get(id) ?? null;
+  const igVerified = await igVerifiedSet(admin, [id, userId!]);
   const instagramVerified = igVerified.has(id);
   // 관심을 보내려면 내 인스타 인증이 필요하다 (가입할 때가 아니라 누군가와 연결되려는 첫 순간에)
   const needsVerify = needsIgVerify({ official: igOfficial(), verified: igVerified.has(userId!) });
@@ -127,7 +122,7 @@ async function PersonGate({ params }: { params: PageProps<"/people/[id]">["param
   return (
     <article>
       <div className="flex items-center gap-4">
-        {photos.length === 0 && !illustrationUrl && <Avatar name={name} size={56} />}
+        {photos.length === 0 && <Avatar name={name} size={56} />}
         <div className="min-w-0 flex-1">
           <div className="flex flex-wrap items-center gap-x-2.5 gap-y-1">
             <h1 className="font-serif text-[1.8rem] font-bold leading-tight">{name}</h1>
@@ -155,16 +150,7 @@ async function PersonGate({ params }: { params: PageProps<"/people/[id]">["param
           </div>
           <p className="mt-2 text-sm text-muted">소개받은 분에게만 보이는 사진이에요. 저장하거나 다른 곳에 올리지 말아주세요.</p>
         </section>
-      ) : (
-        illustrationUrl && (
-          <section className="mt-8">
-            <h2 className="sr-only">그림 프로필</h2>
-            <div className="mx-auto aspect-[2/3] max-w-xs overflow-hidden rounded-2xl bg-mist">
-              <ZoomImage src={illustrationUrl} alt={`${name}님의 그림 프로필`} />
-            </div>
-          </section>
-        )
-      )}
+      ) : null}
 
       <section className="mt-6 rounded-[22px] bg-surface px-5 py-5 ring-1 ring-line/80">
         <h2 className="text-sm font-semibold text-muted">자기소개</h2>
