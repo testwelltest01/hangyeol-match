@@ -60,6 +60,8 @@ const nextConfig: NextConfig = {
     ];
   },
   experimental: {
+    // `next build`가 알려진 보안 권고가 있을 때 패치 업그레이드를 안내하게 둔다 (2026-11-27 16.4.2 → 16.4.6)
+    agentUpgrade: "security",
     serverActions: {
       // 사진은 기기에서 긴 변 1024px JPEG로 줄여서 보내므로 보통 300KB 안팎이다. 여유를 둔다.
       bodySizeLimit: "4mb",
