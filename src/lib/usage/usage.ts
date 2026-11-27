@@ -3,8 +3,6 @@ import { priceOf, type Price } from "@/lib/usage/prices";
 
 export const PURPOSES = [
   { id: "photo_feedback", label: "사진 AI 피드백", unit: "사진 1장" },
-  // 2026-11-27에 없앤 기능. 지난 비용 기록을 읽을 수 있게 이름표만 남긴다
-  { id: "illustration", label: "그림 프로필 (지난 기능)", unit: "그림 1장" },
   { id: "love_report", label: "연애 상황 보고서", unit: "보고서 1건 (호출 2번)" },
   { id: "scene_image", label: "장면 사진 (관리자)", unit: "사진 1장" },
 ] as const;

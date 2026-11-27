@@ -86,7 +86,7 @@ describe("사용량 집계", () => {
     row({}),
     row({ unit: false, duration_ms: 3000 }), // 같은 보고서의 두 번째 호출
     row({ ok: false, input_tokens: null, output_tokens: null, duration_ms: null }),
-    row({ purpose: "illustration", endpoint: "image_edit", model: "gpt-image-2.5-sunburst", input_tokens: 0, output_tokens: 1_000_000, at: "2026-10-20T15:30:00Z" }), // 한국 21일 0시 30분, 수요일
+    row({ purpose: "scene_image", endpoint: "image_generate", model: "gpt-image-2.5-sunburst", input_tokens: 0, output_tokens: 1_000_000, at: "2026-10-20T15:30:00Z" }), // 한국 21일 0시 30분, 수요일
     row({ purpose: "photo_feedback", model: "mystery-model", input_tokens: 10, output_tokens: 10 }),
     row({ at: "2026-09-01T00:00:00Z" }), // 기간 밖
     row({ purpose: "unknown" }),
@@ -99,8 +99,8 @@ describe("사용량 집계", () => {
     expect(love.cost).toBeCloseTo(1.5, 10); // 100만 토큰 × 0.75 × 2번
     expect(love.perUnit).toBeCloseTo(1.5, 10);
     expect(love.avgMs).toBe(2000);
-    const ill = s.byPurpose.find((p) => p.purpose === "illustration")!;
-    expect(ill.cost).toBeCloseTo(30, 10);
+    const scene = s.byPurpose.find((p) => p.purpose === "scene_image")!;
+    expect(scene.cost).toBeCloseTo(30, 10);
     const photo = s.byPurpose.find((p) => p.purpose === "photo_feedback")!;
     expect(photo).toMatchObject({ calls: 1, unpriced: 1, cost: 0 });
     expect(s.totals).toMatchObject({ calls: 5, fails: 1, unpriced: 1 });
@@ -112,9 +112,9 @@ describe("사용량 집계", () => {
     expect(s.series.calls.daily.love_report.at(-1)).toBe(3);
     expect(s.series.calls.hourly.love_report[12]).toBe(3);
     expect(s.series.calls.weekday.love_report[4]).toBe(3); // 금
-    expect(s.series.cost.daily.illustration[s.days.indexOf("2026-10-21")]).toBeCloseTo(30, 10);
-    expect(s.series.calls.hourly.illustration[0]).toBe(1);
-    expect(s.series.calls.weekday.illustration[2]).toBe(1); // 수
+    expect(s.series.cost.daily.scene_image[s.days.indexOf("2026-10-21")]).toBeCloseTo(30, 10);
+    expect(s.series.calls.hourly.scene_image[0]).toBe(1);
+    expect(s.series.calls.weekday.scene_image[2]).toBe(1); // 수
     expect(s.heat.calls[4][12]).toBe(4); // 연애 보고서 3 + 사진 피드백 1
     expect(s.series.tokens.daily.love_report.at(-1)).toBe(2_000_000);
     expect(s.byModel[0].model).toBe("gpt-image-2.5-sunburst");
