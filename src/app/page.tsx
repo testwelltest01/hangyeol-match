@@ -7,7 +7,7 @@ import { TalkingPoint } from "@/components/PersonCard";
 import { Shell } from "@/components/Shell";
 
 // 첫 화면. 다른 '가치관 소개팅'과 다른 점을 앞에 둔다: 어디가 맞는지(연락·돈·다툼·주말 같은 생활 장면)와
-// 어디서 부딪힐 수 있는지까지 알려주고, 사진보다 결을 먼저 본다. 말로 설명하기보다 실제 모양의 추천 카드 예시를 보여준다
+// 어디서 부딪힐 수 있는지까지 알려준다. 말로 설명하기보다 실제 모양의 추천 카드 예시를 보여준다
 
 const STEPS = [
   {
@@ -20,7 +20,7 @@ const STEPS = [
   },
   {
     title: "매일 저녁 8시, 한 사람 소개",
-    body: "왜 맞는지와 다를 수 있는 부분을 함께 보여드려요. 서로 관심을 보내면 사진이, 서로 수락하면 대화방이 열려요.",
+    body: "왜 맞는지와 다를 수 있는 부분을 함께 보여드려요. 서로 관심을 보내면 바로 대화방이 열려요.",
   },
 ];
 
@@ -55,7 +55,7 @@ function ExampleCard() {
       </div>
       <p className="flex items-center gap-2 border-t border-line/70 px-5 py-3 text-[13px] text-muted">
         <IconLock size={15} />
-        사진은 서로 관심을 보낸 뒤에 공개돼요
+        연락처는 둘 다 &lsquo;연락처 전달&rsquo;을 눌러야 공개돼요
       </p>
     </article>
   );
@@ -72,7 +72,7 @@ export default function Home() {
         </h1>
         <p className="mt-5 max-w-[34ch] text-[17px] leading-relaxed text-ink-soft">
           한결은 <strong className="font-semibold text-ink">왜 잘 맞는지, 어디서 부딪힐 수 있는지</strong>까지 알려주는 소개팅이에요.
-          사진보다 결을 먼저 보고, 서로 관심이 있을 때 사진을 공개해요.
+          전화번호 대신 인증된 인스타 계정을 주고받아요.
         </p>
       </section>
 

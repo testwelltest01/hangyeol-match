@@ -5,7 +5,7 @@ import { OpenInBrowserLink } from "@/components/OpenInBrowserLink";
 const REASONS = [
   {
     Icon: IconGrain,
-    title: "사진보다 결부터",
+    title: "결이 맞는 사람부터",
     body: "연락 스타일, 주말, 돈 쓰는 방식이 맞는 사람을 골라 왜 잘 맞는지, 어디서 다를 수 있는지까지 알려드려요.",
   },
   {
