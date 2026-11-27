@@ -182,7 +182,7 @@ const MAX_BYTES = 3 * 1024 * 1024;
 const MIME_EXT: Record<string, string> = { "image/jpeg": "jpg", "image/png": "png", "image/webp": "webp" };
 
 export type UploadResult =
-  | { ok: true; feedback: UserView }
+  | { ok: true; feedback: UserView | null }
   | { ok: false; error: string; rejected?: boolean };
 
 export async function uploadPhoto(formData: FormData): Promise<UploadResult> {
@@ -229,14 +229,13 @@ export async function uploadPhoto(formData: FormData): Promise<UploadResult> {
     await admin.from("photo_attempts").insert({ user_id: userId, slot, result: r, detail: detail?.slice(0, 500) ?? null });
   };
 
-  if (!result.ok) {
-    await logAttempt("error", result.error);
-    return { ok: false, error: `${result.error} 피드백 없이는 등록되지 않아요.` };
-  }
-  if (!result.valid) {
+  // AI 확인이 실패해도(장애·시간 초과) 사진은 등록한다. 피드백만 비워 둔다
+  // (2026-11-27 사용자 결정: 전에는 여기서 막혀 OpenAI 장애 때 새 회원이 매칭에 들어오지 못했다)
+  if (result.ok && !result.valid) {
     await logAttempt("rejected", result.rejectReason);
     return { ok: false, rejected: true, error: result.rejectReason };
   }
+  const analysis = result.ok ? { feedback: result.userView, internal: result.internal } : { feedback: null, internal: null };
 
   const path = `${userId}/${slot}-${randomUUID()}.${MIME_EXT[mimeType]}`;
   const { error: uploadError } = await admin.storage.from("photos").upload(path, image, { contentType: mimeType });
@@ -249,7 +248,7 @@ export async function uploadPhoto(formData: FormData): Promise<UploadResult> {
   if (current) await admin.from("photos").update({ replaced_at: now }).eq("id", current.id);
   const { error: insertError } = await admin
     .from("photos")
-    .insert({ user_id: userId, slot, path, feedback: result.userView, internal: result.internal, created_at: now });
+    .insert({ user_id: userId, slot, path, feedback: analysis.feedback, internal: analysis.internal, created_at: now });
   if (insertError) {
     // 되돌리기: 이전 사진을 다시 쓰고, 방금 올린 파일은 지운다
     if (current) await admin.from("photos").update({ replaced_at: null }).eq("id", current.id);
@@ -257,8 +256,8 @@ export async function uploadPhoto(formData: FormData): Promise<UploadResult> {
     await logAttempt("error", "사진 정보 저장 실패");
     return { ok: false, error: "사진을 저장하지 못했어요. 다시 시도해주세요." };
   }
-  await logAttempt("registered");
-  return { ok: true, feedback: result.userView };
+  await logAttempt("registered", result.ok ? undefined : `AI 확인 실패: ${result.error}`);
+  return { ok: true, feedback: analysis.feedback };
 }
 
 // ---------------------------------------------------------------------------

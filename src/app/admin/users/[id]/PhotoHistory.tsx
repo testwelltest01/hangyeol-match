@@ -8,8 +8,8 @@ export type PhotoEntry = {
   id: string;
   slot: "face" | "body";
   url: string | null;
-  feedback: UserView;
-  internal: Internal;
+  feedback: UserView | null;
+  internal: Internal | null;
   created_at: string;
   replaced_at: string | null;
   purged_at: string | null;
@@ -70,21 +70,21 @@ function PhotoCard({ p }: { p: PhotoEntry }) {
           <span className="tabular-nums text-muted">{kstTime(p.created_at)}</span>
           <Chip tone="indigo">등록</Chip>
           {status}
-          {fb.suggest_retake && <Chip tone="alert">다시 찍기 권유</Chip>}
+          {fb?.suggest_retake && <Chip tone="alert">다시 찍기 권유</Chip>}
         </p>
-        {fb.acknowledged_previous && (
+        {fb?.acknowledged_previous && (
           <p>
             <span className="text-muted">이전 피드백 반영 · </span>
             {fb.acknowledged_previous}
           </p>
         )}
-        {fb.strength && (
+        {fb?.strength && (
           <p>
             <span className="text-muted">잘된 점 · </span>
             {fb.strength}
           </p>
         )}
-        {fb.improvements.length > 0 && (
+        {fb && fb.improvements.length > 0 && (
           <ol className="list-decimal space-y-1 pl-5">
             {fb.improvements.map((i, n) => (
               <li key={n}>
@@ -95,7 +95,7 @@ function PhotoCard({ p }: { p: PhotoEntry }) {
             ))}
           </ol>
         )}
-        <Scores internal={p.internal} />
+        {p.internal ? <Scores internal={p.internal} /> : <p className="text-sm text-muted">AI 확인 없이 등록된 사진이에요.</p>}
       </div>
     </div>
   );

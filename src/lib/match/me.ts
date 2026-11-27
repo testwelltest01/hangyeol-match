@@ -5,7 +5,8 @@ import type { Filters, Gender, Religion } from "@/lib/match/filters";
 import { isDrawing, type IllustrationStatus } from "@/lib/illustration/rules";
 import { REJOIN_REASON } from "@/lib/safety/rules";
 
-export type PhotoRow = { id: string; slot: "face" | "body"; path: string; feedback: UserView; created_at: string };
+/** feedback은 AI 확인이 실패하면 null이다 (2026-11-27부터 피드백 없이도 등록된다) */
+export type PhotoRow = { id: string; slot: "face" | "body"; path: string; feedback: UserView | null; created_at: string };
 
 export type MySetup = {
   userId: string;

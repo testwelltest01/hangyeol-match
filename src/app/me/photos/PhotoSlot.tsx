@@ -49,7 +49,7 @@ export function PhotoSlot({
   slot: "face" | "body";
   title: string;
   tip: string;
-  current: { url: string | null; feedback: UserView } | null;
+  current: { url: string | null; feedback: UserView | null } | null;
   canUpload: boolean;
 }) {
   const router = useRouter();
