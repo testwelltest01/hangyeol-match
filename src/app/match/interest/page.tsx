@@ -6,7 +6,7 @@ import { loadMatch, MatchFrame, MatchNotices, PairRow, Section } from "../frame"
 
 export default function InterestPage() {
   return (
-    <MatchFrame current="interest" title="관심" sub="서로 관심을 보내고 서로 수락하면 대화가 시작돼요.">
+    <MatchFrame current="interest" title="관심" sub="서로 관심을 보내면 대화가 시작돼요.">
       <InterestGate />
     </MatchFrame>
   );
@@ -15,7 +15,7 @@ export default function InterestPage() {
 async function InterestGate() {
   const data = await loadMatch();
   const { d } = data;
-  const empty = d.received.length === 0 && d.photos.length === 0 && d.waitingAccept.length === 0 && d.sentInterest.length === 0;
+  const empty = d.received.length === 0 && d.sentInterest.length === 0;
 
   return (
     <>
@@ -43,22 +43,8 @@ async function InterestGate() {
               ))}
             </Section>
           )}
-          {d.photos.length > 0 && (
-            <Section title="서로 관심을 보냈어요" lead="마음에 들면 수락해주세요. 서로 수락하면 대화방이 열려요.">
-              {d.photos.map((c) => (
-                <PairRow key={c.id} card={c} note="사진 보기" />
-              ))}
-            </Section>
-          )}
-          {d.waitingAccept.length > 0 && (
-            <Section title="내가 수락했어요" lead="상대도 수락하면 대화방이 열려요.">
-              {d.waitingAccept.map((c) => (
-                <PairRow key={c.id} card={c} note="기다리는 중" waiting />
-              ))}
-            </Section>
-          )}
           {d.sentInterest.length > 0 && (
-            <Section title="내가 관심을 보냈어요" lead={`상대도 관심을 보내면 서로의 사진이 공개돼요. ${INTEREST_RESPONSE_DAYS}일 안에 답이 없으면 목록에서 빠져요.`}>
+            <Section title="내가 관심을 보냈어요" lead={`상대도 관심을 보내면 바로 대화방이 열려요. ${INTEREST_RESPONSE_DAYS}일 안에 답이 없으면 목록에서 빠져요.`}>
               {d.sentInterest.map((c) => (
                 <PairRow key={c.id} card={c} note="기다리는 중" waiting />
               ))}

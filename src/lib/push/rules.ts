@@ -49,15 +49,9 @@ export const pushMessages = {
     url: "/match",
     tag: "daily",
   }),
-  mutualInterest: (nickname: string, id: string): PushMessage => ({
-    title: "서로 관심을 보냈어요",
-    body: `${nickname}님과 서로의 사진이 공개됐어요. 마음에 들면 수락해주세요.`,
-    url: `/people/${id}`,
-    tag: `pair-${id}`,
-  }),
   connected: (nickname: string, id: string): PushMessage => ({
     title: "대화방이 열렸어요",
-    body: `${nickname}님도 수락했어요. 먼저 인사를 건네보세요.`,
+    body: `${nickname}님도 관심을 보냈어요. 먼저 인사를 건네보세요.`,
     url: `/chat/${id}`,
     tag: `pair-${id}`,
   }),

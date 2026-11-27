@@ -20,11 +20,11 @@ type Props = {
   cta: { href: string; label: string };
 };
 
-type Stage = "gender" | "card" | "photos" | "waitAccept" | "chat" | "done";
+type Stage = "gender" | "card" | "matched" | "chat" | "done";
 type Msg = { id: number; mine: boolean; body: string; at: number };
 type Contact = "none" | "mine" | "theirs" | "exchanged";
 
-const FLOW = ["추천", "관심", "사진 공개", "대화", "연락처"];
+const FLOW = ["추천", "관심", "대화", "연락처"];
 const timeFmt = new Intl.DateTimeFormat("ko-KR", { timeZone: "Asia/Seoul", hour: "numeric", minute: "2-digit" });
 const rise = "motion-safe:animate-[rise-in_260ms_ease-out]";
 
@@ -33,7 +33,6 @@ export function TourClient({ initialGender, nickname, journey, cta }: Props) {
   const [stage, setStage] = useState<Stage>(initialGender ? "card" : "gender");
   const [cardOpen, setCardOpen] = useState(false);
   const [passed, setPassed] = useState(false);
-  const [declined, setDeclined] = useState(false);
   const [busy, setBusy] = useState(false);
 
   // 대화방
@@ -98,24 +97,20 @@ export function TourClient({ initialGender, nickname, journey, cta }: Props) {
     setError(null);
     setCardOpen(false);
     setPassed(false);
-    setDeclined(false);
     setBusy(false);
     setStage(gender ? "card" : "gender");
   }
 
-  function sendInterest() {
+  // 2026-11-27: 관심이 곧 수락이라, 서로 관심이면 바로 대화방이 열린다
+  function sendInterest(persona: TourPersona) {
     setBusy(true);
     later(700, () => {
       setBusy(false);
-      setStage("photos");
-    });
-  }
-
-  function accept(persona: TourPersona) {
-    setStage("waitAccept");
-    later(1700, () => {
-      setStage("chat");
-      theySay(persona.opening.map(fill));
+      setStage("matched");
+      later(1700, () => {
+        setStage("chat");
+        theySay(persona.opening.map(fill));
+      });
     });
   }
 
@@ -190,7 +185,7 @@ export function TourClient({ initialGender, nickname, journey, cta }: Props) {
     );
   }
 
-  const flowAt = stage === "card" ? 0 : stage === "photos" || stage === "waitAccept" ? 2 : stage === "chat" ? (contact === "exchanged" ? 4 : 3) : 5;
+  const flowAt = stage === "card" ? 0 : stage === "matched" ? 1 : stage === "chat" ? (contact === "exchanged" ? 3 : 2) : 4;
 
   return (
     <div className="mt-6">
@@ -215,13 +210,21 @@ export function TourClient({ initialGender, nickname, journey, cta }: Props) {
 
           <article className="mt-5 overflow-hidden rounded-2xl border border-line bg-surface">
             <div className="px-5 py-5">
-              <div className="flex items-start justify-between gap-3">
-                <h3 className="font-serif text-xl font-bold">
-                  {p.nickname} <VirtualTag />
-                </h3>
-                <LikedBadge />
+              {/* 실제 추천 카드처럼 얼굴 사진이 처음부터 보인다 */}
+              <div className="flex items-start gap-3.5">
+                <div className="h-[76px] w-[76px] shrink-0 overflow-hidden rounded-2xl bg-mist">
+                  <ZoomImage src={p.photos.face} alt={`${p.nickname}님의 얼굴 사진 (가상 인물)`} className="h-full w-full object-cover object-top" />
+                </div>
+                <div className="min-w-0 flex-1">
+                  <div className="flex items-start justify-between gap-3">
+                    <h3 className="font-serif text-xl font-bold">
+                      {p.nickname} <VirtualTag />
+                    </h3>
+                    <LikedBadge />
+                  </div>
+                  <p className="mt-1 text-sm text-muted">{personLine(p)}</p>
+                </div>
               </div>
-              <p className="mt-1 text-sm text-muted">{personLine(p)}</p>
               <p className="mt-4 border-l-2 border-indigo pl-3 font-serif leading-relaxed">{p.reason}</p>
               {/* 실제 추천 카드처럼 '다를 수 있는 부분'도 처음부터 보여준다 */}
               <TalkingPoint text={p.talkingPoint} />
@@ -237,7 +240,7 @@ export function TourClient({ initialGender, nickname, journey, cta }: Props) {
                   <button
                     type="button"
                     disabled={busy}
-                    onClick={sendInterest}
+                    onClick={() => sendInterest(p)}
                     className="flex-1 rounded-full bg-primary transition active:scale-[0.98] active:opacity-80 px-4 py-3 font-semibold text-white disabled:bg-line disabled:text-muted"
                   >
                     {busy ? "보내는 중" : "관심 있어요"}
@@ -274,7 +277,7 @@ export function TourClient({ initialGender, nickname, journey, cta }: Props) {
         </section>
       )}
 
-      {(stage === "photos" || stage === "waitAccept") && (
+      {stage === "matched" && (
         <article className={`mt-8 ${rise}`}>
           <div className="flex items-center gap-2.5 rounded-2xl bg-rose/10 px-4 py-3.5 text-rose">
             <Heart />
@@ -298,9 +301,7 @@ export function TourClient({ initialGender, nickname, journey, cta }: Props) {
           </div>
           <p className="mt-2 text-sm text-muted">사진을 누르면 크게 볼 수 있어요.</p>
 
-          <Guide>
-            서로 관심을 보내면 이때 처음으로 서로의 얼굴·전신 사진이 보여요. 내 사진도 이렇게 관심을 주고받은 사람에게만 공개돼요.
-          </Guide>
+          <Guide>서로 관심을 보내면 수락 단계 없이 바로 대화방이 열려요.</Guide>
 
           <section className="mt-8">
             <h3 className="text-sm font-semibold text-muted">자기소개</h3>
@@ -313,30 +314,11 @@ export function TourClient({ initialGender, nickname, journey, cta }: Props) {
           </section>
 
           <section className="mt-10 border-t border-line pt-8">
-            {stage === "photos" ? (
-              <>
-                <p className="mb-4 text-ink-soft">사진을 보고 마음에 들면 수락해주세요. 서로 수락하면 대화방이 열려요.</p>
-                <div className="flex gap-2">
-                  <button type="button" onClick={() => accept(p)} className="flex-1 rounded-full bg-primary transition active:scale-[0.98] active:opacity-80 px-4 py-3 font-semibold text-white">
-                    수락하기
-                  </button>
-                  <button type="button" onClick={() => setDeclined(true)} className="rounded-full border border-line px-4 py-3 text-ink-soft">
-                    이번엔 넘길게요
-                  </button>
-                </div>
-                {declined && (
-                  <p role="status" className={`mt-3 text-sm text-ink-soft ${rise}`}>
-                    실제로는 넘기면 다시 볼 수 없어요. 체험이니 수락해서 대화방까지 가볼까요?
-                  </p>
-                )}
-              </>
-            ) : (
-              <Notice>
-                <span className="flex items-center gap-2">
-                  수락했어요. {p.nickname}님의 답을 기다리고 있어요 <Dots />
-                </span>
-              </Notice>
-            )}
+            <Notice>
+              <span className="flex items-center gap-2">
+                대화방을 여는 중이에요 <Dots />
+              </span>
+            </Notice>
           </section>
         </article>
       )}
@@ -345,7 +327,7 @@ export function TourClient({ initialGender, nickname, journey, cta }: Props) {
         <section className={`mt-8 ${rise}`}>
           <div className="flex items-center gap-2.5 rounded-2xl bg-moss/10 px-4 py-3.5 text-moss">
             <Heart />
-            <p className="font-semibold">서로 수락했어요. 대화방이 열렸어요.</p>
+            <p className="font-semibold">서로 관심을 보냈어요. 대화방이 열렸어요.</p>
           </div>
           <h2 className="mt-7 font-serif text-[1.6rem] font-bold leading-tight">
             {p.nickname}님과의 대화 <VirtualTag />

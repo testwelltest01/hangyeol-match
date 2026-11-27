@@ -71,13 +71,14 @@ export function reactionStats(rows: ReactionRow[]): {
     const k = pairKey(r.from_user, r.to_user);
     byPair.set(k, [...(byPair.get(k) ?? []), r]);
   }
+  // 2026-11-27부터 서로 관심이면 바로 연결이다. 그 전 쌍은 사진을 보고 거절(accept=false)했으면 연결이 아니다
   let mutualPairs = 0;
   let connectedPairs = 0;
   for (const pair of byPair.values()) {
     if (pair.length !== 2 || !pair.every((r) => r.interest)) continue;
     mutualPairs++;
     for (const r of pair) get(r.from_user).mutual++;
-    if (pair.every((r) => r.accept === true)) {
+    if (pair.every((r) => r.accept !== false)) {
       connectedPairs++;
       for (const r of pair) get(r.from_user).connected++;
     }

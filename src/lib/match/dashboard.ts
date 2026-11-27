@@ -43,18 +43,15 @@ export type ChatSummary = {
 };
 
 export type Dashboard = {
-  /** 오늘 추천받은 사람. 관심·수락이 진행돼도 하루 동안은 그대로 보여준다 */
+  /** 오늘 추천받은 사람. 관심을 주고받아도 하루 동안은 그대로 보여준다 */
   today: PersonCard[];
   /** 오늘 추천을 넘겼다 (넘긴 카드는 안 보인다. 새로고침 쿠폰으로 바로 새 사람을 받을 수 있다) */
   passedToday: boolean;
   /** 나에게 먼저 관심을 보냈고 내가 아직 답하지 않은 사람. 5일 안에 답하지 않으면 응답 없음으로 정리된다 */
   received: (PersonCard & { daysLeft: number })[];
-  /** 서로 관심: 사진 공개, 내 수락 차례 */
-  photos: PersonCard[];
-  /** 내가 수락, 상대 답 기다림 */
-  waitingAccept: PersonCard[];
   /** 내가 관심, 상대 답 기다림 */
   sentInterest: PersonCard[];
+  /** 서로 관심: 대화방이 열렸다 */
   connected: (PersonCard & { needsFeedback: boolean; chat: ChatSummary | null })[];
   contactNotFound: boolean;
 };
@@ -182,8 +179,6 @@ export async function loadDashboard(admin: SupabaseClient, me: string, myScores:
     today,
     passedToday,
     received,
-    photos: byStage("photos"),
-    waitingAccept: byStage("waiting_accept"),
     sentInterest: byStage("waiting_interest"),
     connected,
     contactNotFound: Boolean(lastNotFound && contact.data && lastNotFound > contact.data.updated_at),

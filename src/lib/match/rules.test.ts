@@ -5,8 +5,6 @@ describe("photosVisible", () => {
   it("추천을 받은 순간부터 얼굴 사진을 보여준다", () => {
     expect(photosVisible("new")).toBe(true);
     expect(photosVisible("waiting_interest")).toBe(true);
-    expect(photosVisible("photos")).toBe(true);
-    expect(photosVisible("waiting_accept")).toBe(true);
     expect(photosVisible("connected")).toBe(true);
   });
 

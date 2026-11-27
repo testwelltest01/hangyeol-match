@@ -5,14 +5,17 @@ import { useState, useTransition } from "react";
 import { react } from "@/app/match/actions";
 import { IconHeart } from "@/components/icons";
 
-/** 관심 있어요/넘기기, 수락/넘기기 버튼 */
-export function ReactButtons({ targetId, mode }: { targetId: string; mode: "interest" | "accept" }) {
+/**
+ * 관심 있어요 / 넘기기.
+ * 2026-11-27부터 관심이 곧 수락이라 따로 수락하는 단계가 없다 (서로 관심이면 바로 대화방)
+ */
+export function ReactButtons({ targetId }: { targetId: string }) {
   const router = useRouter();
   const [error, setError] = useState<string | null>(null);
   const [pending, startTransition] = useTransition();
 
-  function send(kind: "interest" | "pass" | "accept" | "decline") {
-    if (kind === "decline" && !window.confirm("넘기면 다시 볼 수 없어요. 넘길까요?")) return;
+  function send(kind: "interest" | "pass") {
+    if (kind === "pass" && !window.confirm("넘기면 다시 볼 수 없어요. 넘길까요?")) return;
     setError(null);
     startTransition(async () => {
       const res = await react(targetId, kind);
@@ -21,27 +24,25 @@ export function ReactButtons({ targetId, mode }: { targetId: string; mode: "inte
     });
   }
 
-  const yes = mode === "interest" ? "interest" : "accept";
-  const no = mode === "interest" ? "pass" : "decline";
   return (
     <div>
       <div className="flex gap-2">
         <button
           type="button"
           disabled={pending}
-          onClick={() => send(yes)}
+          onClick={() => send("interest")}
           className="flex flex-1 items-center justify-center gap-1.5 rounded-full bg-primary transition active:scale-[0.98] active:opacity-80 px-4 py-3 font-semibold text-white disabled:bg-line disabled:text-muted"
         >
-          {mode === "interest" && <IconHeart size={18} strong />}
-          {mode === "interest" ? "관심 있어요" : "수락하기"}
+          <IconHeart size={18} strong />
+          관심 있어요
         </button>
         <button
           type="button"
           disabled={pending}
-          onClick={() => send(no)}
+          onClick={() => send("pass")}
           className="rounded-full border border-line px-4 py-3 text-ink-soft disabled:opacity-60"
         >
-          {mode === "interest" ? "넘기기" : "이번엔 넘길게요"}
+          넘기기
         </button>
       </div>
       {error && (

@@ -58,9 +58,8 @@ function Info({ items }: { items: [string, ReactNode][] }) {
 type Reaction = { from_user: string; to_user: string; interest: boolean; accept: boolean | null; interest_at: string; accept_at: string | null };
 
 function relationLabel(mine: Reaction | undefined, theirs: Reaction | undefined): string {
-  if (mine?.accept === true && theirs?.accept === true) return "연결";
   if (mine?.accept === false || theirs?.accept === false) return "사진 공개 후 거절";
-  if (mine?.interest && theirs?.interest) return "서로 관심";
+  if (mine?.interest && theirs?.interest) return "서로 관심 · 연결";
   if (mine && !mine.interest) return "회원이 넘김";
   if (theirs && !theirs.interest) return "상대가 넘김";
   if (mine?.interest) return "회원이 관심 보냄";

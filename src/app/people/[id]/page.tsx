@@ -219,19 +219,10 @@ async function PersonGate({ params }: { params: PageProps<"/people/[id]">["param
       </section>
 
       <section className="mt-10 border-t border-line pt-8">
-        {stage === "new" && <ReactButtons targetId={id} mode="interest" />}
+        {stage === "new" && <ReactButtons targetId={id} />}
         {stage === "waiting_interest" && (
           <Notice>관심을 보냈어요. {name}님도 관심을 보내면 서로의 사진이 공개돼요.</Notice>
         )}
-        {stage === "photos" && (
-          <>
-            <p className="mb-4 text-ink-soft">
-              사진을 보고 마음에 들면 수락해주세요. 서로 수락하면 대화방이 열려요.
-            </p>
-            <ReactButtons targetId={id} mode="accept" />
-          </>
-        )}
-        {stage === "waiting_accept" && <Notice>수락했어요. {name}님의 답을 기다리고 있어요.</Notice>}
         {stage === "connected" && (
           <div className="mb-10">
             <h2 className="font-serif text-xl font-bold">대화</h2>

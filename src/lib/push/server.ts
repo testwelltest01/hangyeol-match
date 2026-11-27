@@ -97,15 +97,13 @@ export async function notifyPair(
   admin: Admin,
   from: string,
   to: string,
-  kind: "mutualInterest" | "connected" | "contactRequest" | "contactExchanged",
+  kind: "connected" | "contactRequest" | "contactExchanged",
 ): Promise<void> {
   if (!setup()) return;
   const name = await nickname(admin, from);
   if (!name) return;
   const message =
-    kind === "mutualInterest"
-      ? pushMessages.mutualInterest(name, from)
-      : kind === "connected"
+    kind === "connected"
         ? pushMessages.connected(name, from)
         : kind === "contactRequest"
           ? pushMessages.contactRequest(name, from)

@@ -19,8 +19,8 @@ type Result = { ok: true; stage?: PairStage } | { ok: false; error: string };
 
 const context = (targetId: unknown) => pairContext(targetId);
 
-/** 관심 있어요 / 넘기기 / 수락 / 거절 */
-const KINDS = ["interest", "pass", "accept", "decline"] as const;
+/** 관심 있어요 / 넘기기. 2026-11-27부터 관심이 곧 수락이라 따로 수락·거절하지 않는다 */
+const KINDS = ["interest", "pass"] as const;
 
 export async function react(targetId: string, kind: (typeof KINDS)[number]): Promise<Result> {
   if (!KINDS.includes(kind)) return { ok: false, error: "잘못된 요청이에요." };
@@ -29,28 +29,19 @@ export async function react(targetId: string, kind: (typeof KINDS)[number]): Pro
   const { userId, admin, stage } = ctx;
   const now = new Date().toISOString();
 
-  if (kind === "interest" || kind === "pass") {
-    if (stage !== "new") return { ok: false, error: "이미 답했거나 볼 수 없는 사람이에요." };
-    const { error } = await admin
-      .from("reactions")
-      .upsert({ from_user: userId, to_user: targetId, interest: kind === "interest", interest_at: now });
-    if (error) return { ok: false, error: "저장하지 못했어요. 다시 시도해주세요." };
-  } else {
-    if (stage !== "photos") return { ok: false, error: "지금은 수락할 수 없어요." };
-    const { error } = await admin
-      .from("reactions")
-      .update({ accept: kind === "accept", accept_at: now })
-      .eq("from_user", userId)
-      .eq("to_user", targetId);
-    if (error) return { ok: false, error: "저장하지 못했어요. 다시 시도해주세요." };
-  }
+  if (stage !== "new") return { ok: false, error: "이미 답했거나 볼 수 없는 사람이에요." };
+  const { error } = await admin
+    .from("reactions")
+    .upsert({ from_user: userId, to_user: targetId, interest: kind === "interest", interest_at: now });
+  if (error) return { ok: false, error: "저장하지 못했어요. 다시 시도해주세요." };
+
   const after = await loadPair(admin, userId, targetId);
   const stageAfter = pairStage(after);
-  // 서로 수락하면 대화방이 열린다
-  if (stageAfter === "connected") await openChatRoom(admin, userId, targetId);
-  // 상대에게 알림: 서로 관심(사진 공개), 서로 수락(대화방). 응답을 보낸 뒤에 보낸다
-  if (kind === "interest" && stageAfter === "photos") afterResponse(() => notifyPair(admin, userId, targetId, "mutualInterest"));
-  if (kind === "accept" && stageAfter === "connected") afterResponse(() => notifyPair(admin, userId, targetId, "connected"));
+  // 서로 관심이면 바로 대화방이 열린다
+  if (stageAfter === "connected") {
+    await openChatRoom(admin, userId, targetId);
+    afterResponse(() => notifyPair(admin, userId, targetId, "connected"));
+  }
   return { ok: true, stage: stageAfter };
 }
 

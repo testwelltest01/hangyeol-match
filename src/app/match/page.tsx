@@ -27,16 +27,12 @@ function todayState(c: PersonCard): { actions: ReactNode; detailLabel?: string; 
   );
   switch (c.stage) {
     case "new":
-      return { actions: <ReactButtons targetId={c.id} mode="interest" /> };
+      return { actions: <ReactButtons targetId={c.id} /> };
     case "waiting_interest":
       return { actions: note("관심을 보냈어요. 상대의 답을 기다리고 있어요.") };
-    case "photos":
-      return { actions: note("서로 관심을 보냈어요. 마음에 들면 수락해주세요.", true), detailLabel: "자세히 보기", detailButton: true };
-    case "waiting_accept":
-      return { actions: note("수락했어요. 상대의 답을 기다리고 있어요.") };
     case "connected":
       return {
-        actions: note("서로 수락했어요. 대화방이 열렸어요.", true),
+        actions: note("서로 관심을 보냈어요. 대화방이 열렸어요.", true),
         detailLabel: "프로필 보기",
         detailButton: true,
       };

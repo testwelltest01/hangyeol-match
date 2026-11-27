@@ -309,13 +309,16 @@ export async function loadPair(admin: Admin, me: string, other: string): Promise
   };
 }
 
+/**
+ * 2026-11-27 사용자 결정: 관심과 수락을 한 단계로 합쳤다.
+ * 두 단계를 나눈 이유가 '사진 공개'였는데 사진을 추천 시점부터 보여주게 되어 나눌 근거가 없어졌다.
+ * 그래서 서로 관심을 보내면 바로 대화방이 열린다 (예전 `photos`·`waiting_accept` 단계는 없앴다)
+ */
 export type PairStage =
   | "hidden" // 볼 수 없음 (관계 없음, 차단, 상대가 넘김·거절)
   | "new" // 추천받았고 아직 답하지 않음
   | "waiting_interest" // 내가 관심, 상대 답 기다림
-  | "photos" // 서로 관심: 사진 공개, 내 수락 차례
-  | "waiting_accept" // 내가 수락, 상대 기다림
-  | "connected"; // 서로 수락: 대화방 (둘 다 '연락처 전달'을 누르면 연락처 공개)
+  | "connected"; // 서로 관심: 대화방 (둘 다 '연락처 전달'을 누르면 연락처 공개)
 
 export function pairStage(p: Pair): PairStage {
   if (p.blocked) return "hidden";
@@ -326,9 +329,9 @@ export function pairStage(p: Pair): PairStage {
     return "hidden";
   }
   if (!mine.interest) return "hidden";
-  if (theirs?.interest === false || mine.accept === false || theirs?.accept === false) return "hidden";
+  if (theirs?.interest === false) return "hidden";
+  // 합치기 전에 사진을 보고 거절했던 쌍은 그대로 숨긴다 (accept는 더 쓰지 않는다)
+  if (mine.accept === false || theirs?.accept === false) return "hidden";
   if (!theirs) return "waiting_interest";
-  if (mine.accept === true && theirs.accept === true) return "connected";
-  if (mine.accept === true) return "waiting_accept";
-  return "photos";
+  return "connected";
 }
