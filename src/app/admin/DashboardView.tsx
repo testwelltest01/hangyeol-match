@@ -4,6 +4,7 @@ import { AGE_BANDS, ageBand, dailyCounts, funnel, reactionStats, STAGE_LABEL, ty
 import { kstDay, kstYear } from "@/lib/day";
 import { ResolveButton, SuspendButton } from "./AdminButtons";
 import { IconChat, IconFlag, IconFriends, IconHeart, IconPause, IconToday, IconTrend, IconUser } from "@/components/icons";
+import type { MissingMigration } from "@/lib/admin/schema";
 import { AdminShell, AdminTitle, Chip, Empty, GroupTitle, Panel, Stat, TableWrap, td, th } from "./ui";
 
 const pct = (a: number, b: number) => (b ? `${Math.round((a / b) * 100)}%` : "–");
@@ -16,6 +17,7 @@ export function DashboardView({
   recsAll,
   feedback,
   igVerified,
+  missing,
   now,
 }: {
   members: MemberRow[];
@@ -26,6 +28,8 @@ export function DashboardView({
   feedback: { outcome: string }[];
   /** 인스타 인증을 마친 회원 수 */
   igVerified: number;
+  /** 운영 DB에 아직 실행되지 않은 마이그레이션 */
+  missing: MissingMigration[];
   now: Date;
 }) {
   const today = kstDay(now);
@@ -51,6 +55,24 @@ export function DashboardView({
   return (
     <AdminShell current="dashboard">
       <AdminTitle title="대시보드" lead={`${kstTime(now.toISOString())} 기준 (한국 시간)`} />
+
+      {/* SQL을 손으로 실행하다 보니 빠질 수 있다. 빠지면 그 기능이 조용히 멈추므로 맨 위에 띄운다 */}
+      {missing.length > 0 && (
+        <div className="mt-4 rounded-2xl border border-alert/40 bg-alert/5 px-5 py-4">
+          <p className="font-semibold text-alert">실행되지 않은 SQL이 {missing.length}개 있어요</p>
+          <p className="mt-1.5 text-sm text-ink-soft">
+            Supabase SQL Editor에서 아래 파일을 순서대로 실행해주세요. 실행 전까지 그 기능은 동작하지 않아요.
+          </p>
+          <ul className="mt-3 space-y-1 text-sm">
+            {missing.map((m) => (
+              <li key={m.file}>
+                <code className="rounded bg-mist px-1.5 py-0.5 font-mono text-[13px]">{m.file}</code>{" "}
+                <span className="text-muted">— {m.what}</span>
+              </li>
+            ))}
+          </ul>
+        </div>
+      )}
 
       {/* 1. 처리할 일: 신고와 이용 정지를 먼저 본다 */}
       <GroupTitle icon={<IconFlag size={18} />}>처리할 일</GroupTitle>
